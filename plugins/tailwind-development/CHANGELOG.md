@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The MCP server now runs on `@modelcontextprotocol/server` 2.4.0 (from 2.3.1) and `vscode-jsonrpc` 10.0.0 (from 9.0.3), which Claude Code downloads when it installs or updates the plugin. Their changes don't touch what the plugin uses, and every tool answers as before; Node.js 24 or later is still the only requirement.
+
 ## [0.3.6] - 2026-11-25
 
 ### Changed
