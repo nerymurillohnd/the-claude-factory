@@ -20,6 +20,20 @@ root="$(git rev-parse --show-toplevel)"
 cd "${root}"
 base="${CHECKS_BASE:-origin/main}"
 
+step_claude_version() {
+  # CI installs the Claude Code build the setup action pins; it must be the one the maintainer
+  # runs, or the merge gate validates with another CLI. In CI the two always match.
+  local pin installed
+  pin="$(sed -n 's/^[[:space:]]*CLAUDE_CODE_VERSION:[[:space:]]*\([0-9.]*\)[[:space:]]*$/\1/p' \
+    .github/actions/setup/action.yml)"
+  installed="$(claude --version | cut -d ' ' -f 1)"
+  if [[ -z ${pin} || ${pin} != "${installed}" ]]; then
+    echo "pr-checks: CLAUDE_CODE_VERSION in .github/actions/setup/action.yml is '${pin}'," \
+      "but claude --version is ${installed}; set the pin to ${installed}." >&2
+    return 1
+  fi
+}
+
 step_release_notes() {
   # release.yml stops at the first plugin whose notes are missing, so every plugin is checked.
   local names name status=0
@@ -67,8 +81,12 @@ run_step() {
     typecheck) npm run typecheck ;;
     test-scripts) npm run test:scripts ;;
     test-plugins) npm run test:plugins ;;
-    # validate:pr is `npm run validate` without validate:mods, which is the mods step.
-    validate) npm run validate:pr ;;
+    # validate:pr is `npm run validate` without validate:mods, which is the mods step. The CLI
+    # that validates must be the build CI pins.
+    validate)
+      step_claude_version
+      npm run validate:pr
+      ;;
     mods) npm run validate:mods ;;
     # A branch is checked as main will be after the merge (PC-05, --main).
     consistency) npm run check:consistency -- --main ;;

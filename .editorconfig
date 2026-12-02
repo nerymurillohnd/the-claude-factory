@@ -21,5 +21,5 @@ switch_case_indent = true
 space_redirects = true
 
 # shfmt walks the repository but never these folders.
-[{node_modules,.venv,.github,.claude/worktrees}/**]
+[{node_modules,.venv,.claude/worktrees}/**]
 ignore = true

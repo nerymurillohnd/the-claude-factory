@@ -41,8 +41,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # setup-node turns npm caching on by default when devEngines.packageManager names npm, and its
-      # `npm config get cache` fails devEngines on the npm that ships with Node 26.13 (11.20.0, not
-      # ^12.2.1). This job runs no npm, and no cache belongs in a job that publishes releases.
+      # `npm config get cache` fails devEngines on the npm that ships with Node 26 (npm 11, not the
+      # npm 12 devEngines requires). This job runs no npm, and no cache belongs in a job that
+      # publishes releases.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -50,7 +51,7 @@ jobs:
       # The release notes (scripts.release.notes) run through uv on the Python 3.15 that
       # .python-version pins. They are called with uv run, not npm run, for the same devEngines
       # failure.
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
       - name: Tag and release new versions

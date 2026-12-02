@@ -1,12 +1,10 @@
 name: Validate
 
-# The merge gate. On every pull request, and on every push to main, `checks` runs every check that
-# passes today and blocks on any failure; `floors` runs every plugin's tests on the lowest Python
-# and Node.js that plugin code supports and blocks on any failure; `debt` runs the checks that a
-# logged technical-debt item holds back and never blocks. On a push to main, once `checks` and
-# `floors` pass, `release` calls release.yml,
-# which tags and publishes each plugin whose current version has no tag yet.
-# A check moves from `debt` to `checks` when its DEBT item closes.
+# The merge gate. On every pull request, and on every push to main, `checks` runs every check and
+# blocks on any failure; `floors` runs every plugin's tests on the lowest Python and Node.js that
+# plugin code supports and blocks on any failure. On a push to main, once `checks` and `floors`
+# pass, `release` calls release.yml, which tags and publishes each plugin whose current version has
+# no tag yet.
 
 on:
   pull_request:
@@ -38,8 +36,11 @@ jobs:
         uses: ./.github/actions/setup
       # Every check runs once the toolchain is in place, so one run reports each failing check. Each
       # step runs its pr-checks.sh step, the source it shares with `npm run check:pr`.
-      - name: Lint (Biome, Python, shell, workflows, GitHub files)
+      - name: Lint (Biome, Python, shell, workflows, GitHub files, frontmatter)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          # Ruff's findings as annotations on the pull request's changed lines.
+          RUFF_OUTPUT_FORMAT: github
         run: bash scripts/checks/pr-checks.sh lint
       - name: Type check
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -112,22 +113,6 @@ jobs:
           node -e 'console.log(process.version); process.exit(process.versions.node.split(".")[0] === "24" ? 0 : 1)'
       - name: Plugin tests on the floors
         run: bash scripts/checks/plugins.sh tests
-
-  debt:
-    name: Debt (non-blocking)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    continue-on-error: true
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: DEBT-005 — npm run lint:frontmatter
-        continue-on-error: true
-        run: npm run lint:frontmatter
 
   release:
     name: Release

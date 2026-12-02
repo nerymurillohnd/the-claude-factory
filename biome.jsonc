@@ -21,8 +21,8 @@
       "!!**/build",
       // Worktrees are full checkouts with their own root configuration.
       "!!.claude/worktrees",
-      // actionlint and zizmor own the workflow files; the rest of .github/ is not checked yet.
-      "!!.github",
+      // actionlint and zizmor own the workflow files; Biome checks the rest of .github/.
+      "!!.github/workflows",
       // Personal, git-ignored.
       "!!.claude/settings.local.json",
       // npm writes it.

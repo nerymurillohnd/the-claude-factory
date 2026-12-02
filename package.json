@@ -37,7 +37,7 @@
     "lint:github-files": "uv run python -m scripts.checks.github_files",
     "lint:github-forms": "uv run check-jsonschema --builtin-schema vendor.github-issue-forms .github/ISSUE_TEMPLATE/bug_report.yml .github/ISSUE_TEMPLATE/docs_issue.yml .github/ISSUE_TEMPLATE/feature_request.yml .github/ISSUE_TEMPLATE/plugin_idea.yml .github/ISSUE_TEMPLATE/question.yml .github/VULNERABILITY_REPORT.yml",
     "lint:js": "biome check --error-on-warnings --max-diagnostics=none .",
-    "lint:pr": "npm run lint:agents && npm run lint:python && npm run lint:shell && npm run lint:workflows && npm run lint:github",
+    "lint:pr": "npm run lint:agents && npm run lint:frontmatter && npm run lint:python && npm run lint:shell && npm run lint:workflows && npm run lint:github",
     "lint:python": "npm run lint:ruff && npm run lint:ruff-format",
     "lint:ruff": "uv run ruff check .",
     "lint:ruff-format": "uv run ruff format --check .",
