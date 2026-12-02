@@ -27,7 +27,7 @@ def _skill(root: Path, text: str) -> Path:
 def _main(args: list[str]) -> tuple[int, str]:
     """Run the CLI and return (exit code, stdout)."""
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
         code = main(args)
     return code, out.getvalue()
 
