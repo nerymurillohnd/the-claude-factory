@@ -22,8 +22,8 @@
 
 **Runtimes**
 
-- In the cloud, expect the SessionStart hook `.claude/hooks/cloud-setup.sh` to run `npm run setup` (`npm ci`, each plugin's own lockfile, `uv sync --locked` and the tools) when a lockfile changed or `node_modules/` or `.venv/` is missing; when its message reports a failure, read its log, fix the cause and run `npm run setup` again.
-- Run `nvm use` to switch the maintainer tooling to the Node 26 LTS that `.nvmrc` pins before any npm command; `devEngines` also requires npm 12, which Node 26 does not ship (see `.claude/rules/npm-and-uv.md`). In the cloud, the SessionStart hook runs `nvm use` and installs the npm 12 that `devEngines` requires.
+- Run `npm run setup` (`npm ci`, each plugin's own lockfile and `uv sync --locked`) when `node_modules/` or `.venv/` is missing or a lockfile changed.
+- Run `nvm use` to switch the maintainer tooling to the Node 26 LTS that `.nvmrc` pins before any npm command; `devEngines` also requires npm 12, which Node 26 does not ship (see `.claude/rules/npm-and-uv.md`).
 - Run `uv sync --locked` to set up the maintainer tooling's Python 3.15 and its dev dependencies before the first Python command of a session and after `uv.lock` changes.
 
 **Formatting, linting and type checking**
@@ -59,7 +59,7 @@
 | :-- | :-- |
 | `.claude-plugin/` | Marketplace catalog |
 | `plugins/` | One self-contained plugin per folder |
-| `.claude/` | Project settings, rules, skills, subagents, memory, handoffs, ADRs, technical debt, specs, plans, audits, references and templates |
+| `.claude/` | Project settings, rules, skills, subagents, references and templates |
 | `.github/` | Workflows, the CI setup action, issue forms, PR templates, labels, Dependabot, CODEOWNERS |
 | `scripts/` | Maintainer scripts, one Python package: `checks/`, `release/`, `generators/` and their `tests/` |
 | `typings/` | Type stubs for the maintainer scripts' untyped dependencies |
@@ -98,11 +98,9 @@ Use these skills to write code in each language, keep its style, and explore and
 
 ### Maintenance
 
-Use these skills for the project's upkeep: documents, records and handoffs.
+Use this skill for the project's documents.
 
 - Use `docs-maintenance` to write a README, CHANGELOG, license or policy document.
-- Use `project-maintainer:write-records` to record a decision or technical debt.
-- Use `project-maintainer:write-handoff` to end a session with a handoff.
 
 ### GitHub and CI
 

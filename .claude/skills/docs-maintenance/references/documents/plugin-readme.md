@@ -119,7 +119,7 @@ This repository:
 ## Checks
 
 - `claude plugin validate --strict plugins/<plugin>` and `claude --plugin-dir plugins/<plugin> plugin details <plugin>`: the plugin loads with the README beside it.
-- By hand, since no script checks them yet (DEBT-001): the sections, leftover `TODO` and `TEMPLATE` comments, the Works in badge, one Compatibility row per component type with its Claude Code and Claude cells copied from `docs/compatibility.md`, the Platforms line, and no other plugin's name on a command line. `npm run check:consistency` (PC-07) checks the Version badge.
+- By hand, since no script checks them: the sections, leftover `TODO` and `TEMPLATE` comments, the Works in badge, one Compatibility row per component type with its Claude Code and Claude cells copied from `docs/compatibility.md`, the Platforms line, and no other plugin's name on a command line. `npm run check:consistency` (PC-07) checks the Version badge.
 - `grep -n '{{\|<!--' plugins/<plugin>/README.md` returns nothing.
 - No script reads the prose: compare it with the plugin's files yourself, and open every relative link and `#anchor` you wrote.
 

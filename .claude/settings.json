@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_ENABLE_TASKS": "1",
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "0",
+    "CLAUDE_AUTO_BACKGROUND_TASKS": "1",
+    "CLAUDE_CODE_BASH_EDIT_DIFF": "1",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "120000",
+    "CLAUDE_CODE_GLOB_HIDDEN": "true",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+    "CLAUDE_CODE_AUTO_CONNECT_IDE": "true",
+    "CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS": "0",
+    "CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1"
+  },
+  "bashOutputMaxChars": 128000,
+  "permissions": {
+    "deny": [
+      "Bash(gh repo delete*)",
+      "Bash(pip *)",
+      "Bash(pip3*)",
+      "Bash(python* -m pip *)",
+      "Bash(uv pip *)",
+      "Bash(* pip *)",
+      "Edit(/uv.lock)",
+      "mcp__Github_MCP_Server__delete_repository",
+      "mcp__claude_ai_Github_MCP_Server__delete_repository"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git *--no-verify*)",
+      "Bash(gh pr create*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh workflow run*)",
+      "Bash(gh release create*)",
+      "Bash(claude plugin tag * --push*)",
+      "mcp__github__push_files",
+      "mcp__Github_MCP_Server__push_files",
+      "mcp__claude_ai_Github_MCP_Server__push_files"
+    ]
+  }
+}
