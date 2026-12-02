@@ -6,7 +6,7 @@
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "@tailwindcss/language-server": "0.16.0",
-    "vscode-jsonrpc": "10.0.0",
+    "vscode-jsonrpc": "10.0.1",
     "zod": "4.6.7"
   }
 }

@@ -52,7 +52,7 @@ The sources it quotes are listed below with what is quoted.
   @modelcontextprotocol/server 2.4.0 and @modelcontextprotocol/core 2.4.0
       Apache License 2.0
       https://github.com/modelcontextprotocol/typescript-sdk
-  vscode-jsonrpc 10.0.0
+  vscode-jsonrpc 10.0.1
       MIT, Copyright (c) Microsoft Corporation
       https://github.com/microsoft/vscode-languageserver-node
   zod 4.6.7

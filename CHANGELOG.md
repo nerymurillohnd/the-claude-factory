@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). The
 
 ### Fixed
 
+- **tailwind-development** 0.3.8 — the MCP server's `vscode-jsonrpc` is updated to 10.0.1, a fix release; every tool answers as before.
 - **github-operations** 0.10.3 — `labels-sync.py` stops with an error when a `gh` call stalls for more than 2 minutes, instead of waiting forever; three agent descriptions parse as strict YAML.
 - **typescript7-lsp-intelligence** 0.8.1 — when no usable TypeScript compiler is found, the hook's notice points to the installed `README.md`'s Prerequisites, so it works offline.
 - **svelte-development** 0.3.1 — two skills' metadata drop quotes they don't need; nothing changes in how the plugin works.
