@@ -1,6 +1,6 @@
 ---
 name: pr-fixer
-description: Fixes the CI failures and review findings already reported on one GitHub pull request, in its local clone: validates each fix with the repository's own checks, commits it, and reports what it fixed and what it could not. Launched only by the auto-pr-lifecycle skill with a verified list of findings; never launch it on your own or for a direct request. Does not push, diagnose a pull request from scratch, or reply to review threads.
+description: Fixes the CI failures and review findings already reported on one GitHub pull request, in its local clone. It validates each fix with the repository's own checks, commits it, and reports what it fixed and what it could not. Launched only by the auto-pr-lifecycle skill with a verified list of findings; never launch it on your own or for a direct request. Does not push, diagnose a pull request from scratch, or reply to review threads.
 model: sonnet
 effort: high
 color: orange

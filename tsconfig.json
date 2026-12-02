@@ -9,5 +9,5 @@
     "types": ["node"]
   },
   "include": ["scripts/**/*", "plugins/*/**/*.mjs", "plugins/*/**/*.cjs", "plugins/*/**/*.js"],
-  "exclude": ["**/node_modules", "plugins/*/workflows"]
+  "exclude": ["**/node_modules"]
 }

@@ -1,6 +1,6 @@
 ---
 name: pr-tracker
-description: Watches one GitHub pull request at a given head SHA until its checks finish, then reports its CI failures with their root cause, review threads, breaking changes, secrets in the diff and Dependabot alerts, with evidence. Use after a pull request is opened or pushed, to learn its state. Read-only: it does not fix code or reply to reviews.
+description: Watches one GitHub pull request at a given head SHA until its checks finish, then reports its CI failures with their root cause, review threads, breaking changes, secrets in the diff and Dependabot alerts, with evidence. Use after a pull request is opened or pushed, to learn its state. It is read-only and does not fix code or reply to reviews.
 model: sonnet
 effort: high
 color: blue

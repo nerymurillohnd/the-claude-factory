@@ -1,8 +1,12 @@
 """The value rules of frontmatter-lint.
 
-A colon goes only after a field name: no value holds a colon (FM-02) or is wrapped in quotes
-(FM-03). The frontmatter must parse as strict YAML first (FM-01); a value with ": " fails here,
-since Claude Code's own parser accepts it and `claude plugin validate --strict` passes it.
+A colon goes only after a field name: no inline value holds a colon (FM-02) or is wrapped in
+quotes it doesn't need (FM-03). A `|` or `>` block may hold colons: it is always valid YAML, and
+prompts and JSON written in it need them. Quotes stay where the YAML spec needs them: a plain
+scalar can't start with `[` and reads `true` or `42` as another type, and the docs' own
+`argument-hint` examples, such as `[filename] [format]`, are such values. The frontmatter must
+parse as strict YAML first (FM-01); a value with ": " fails here, since Claude Code's own parser
+accepts it and `claude plugin validate --strict` passes it.
 The one exception is a `<plugin>:<skill>` item of the top-level `skills` list, the qualified
 name Claude Code requires for a plugin's skill.
 """
@@ -13,7 +17,12 @@ import re
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.error import MarkedYAMLError, YAMLError
-from ruamel.yaml.scalarstring import DoubleQuotedScalarString, SingleQuotedScalarString
+from ruamel.yaml.scalarstring import (
+    DoubleQuotedScalarString,
+    FoldedScalarString,
+    LiteralScalarString,
+    SingleQuotedScalarString,
+)
 
 FENCE = "---"
 BOM = "﻿"
@@ -21,6 +30,7 @@ YAML_START_LINE = 2
 """The file line where the YAML text begins, right after the opening fence."""
 QUALIFIED_SKILL = re.compile(r"[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*")
 QUOTED = (SingleQuotedScalarString, DoubleQuotedScalarString)
+BLOCK = (LiteralScalarString, FoldedScalarString)
 
 
 @dataclass(frozen=True)
@@ -45,12 +55,30 @@ def _error_text(exc: YAMLError) -> str:
     return (problem or str(exc)).strip().splitlines()[0]
 
 
+def _reads_same_plain(value: str) -> bool:
+    """Return whether value, written without quotes, loads as the same text in YAML 1.2 and 1.1.
+
+    Claude Code reads frontmatter as YAML 1.2; uploads load it with PyYAML, a YAML 1.1 loader
+    where plain yes, on, Y or 1_000 become a bool or an int, so their quotes stay.
+    """
+    for version in ((1, 2), (1, 1)):
+        yaml = YAML(typ="safe", pure=True)
+        yaml.version = version
+        try:
+            loaded = yaml.load(f"v: {value}\n")
+        except YAMLError:
+            return False
+        if loaded != {"v": str(value)}:
+            return False
+    return True
+
+
 def _value_findings(value: str, line: int, where: str) -> list[Finding]:
     """Check one text value."""
     found: list[Finding] = []
-    if ":" in value:
+    if ":" in value and not isinstance(value, BLOCK):
         found.append(Finding("FM-02", line, f"{where} holds a colon; reword it"))
-    if isinstance(value, QUOTED):
+    if isinstance(value, QUOTED) and _reads_same_plain(value):
         found.append(Finding("FM-03", line, f"{where} is wrapped in quotes; write it plain"))
     return found
 

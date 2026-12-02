@@ -1,9 +1,10 @@
 version: 2
 updates:
   # Actions are pinned by commit SHA with a "# vX.Y.Z" comment on the same line, which Dependabot
-  # updates together with the SHA. A release waits 7 days before Dependabot proposes it.
+  # updates together with the SHA. A release waits 7 days before Dependabot proposes it. The
+  # composite setup action is listed too: directory / reaches only .github/workflows.
   - package-ecosystem: github-actions
-    directory: /
+    directories: ["/", "/.github/actions/setup"]
     schedule:
       interval: weekly
     cooldown:
@@ -46,9 +47,28 @@ updates:
       prefix: "chore"
       include: "scope"
 
-  # The maintainer scripts' Python dependencies (pyproject.toml dev group, uv.lock). The maintainer
-  # tools themselves are uv tools, each pinned in its own tools:<tool> npm script, which Dependabot
-  # does not read: bump those by hand.
+  # The runtime dependencies tailwind-development ships to users, pinned in its own package.json
+  # and package-lock.json. Each update changes what users install, so its pull request also takes
+  # a tailwind-development release (plugin-releases skill) before Validate passes.
+  - package-ecosystem: npm
+    directory: /plugins/tailwind-development
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      tailwind-development-minor-patch:
+        update-types: ["minor", "patch"]
+    labels:
+      - "plugin: tailwind-development"
+      - "type: dependencies"
+    commit-message:
+      prefix: "fix"
+      include: "scope"
+
+  # The maintainer scripts' Python dependencies and tools (pyproject.toml dev and tools groups,
+  # uv.lock).
   - package-ecosystem: uv
     directory: /
     schedule:

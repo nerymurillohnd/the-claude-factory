@@ -270,6 +270,8 @@ class TscHookTest(unittest.TestCase):
                     self.assertNotEqual(outcome.stdout, "")
                     message = field(outcome.stdout, "systemMessage")
                     self.assertIn("no usable TypeScript compiler was found", message)
+                    readme = HOOK.parents[1].resolve() / "README.md"
+                    self.assertIn(f"Requirements: {readme}, section Prerequisites", message)
                 self.assertEqual(left, [])
 
     def test_node_below_the_floor_is_skipped(self) -> None:

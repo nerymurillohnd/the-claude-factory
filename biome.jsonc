@@ -21,10 +21,8 @@
       "!!**/build",
       // Worktrees are full checkouts with their own root configuration.
       "!!.claude/worktrees",
-      // The superpowers plugin's local working folder (git-ignored).
-      "!!.superpowers",
-      // actionlint and zizmor own the workflow files; the rest of .github/ is not checked yet.
-      "!!.github",
+      // actionlint and zizmor own the workflow files; Biome checks the rest of .github/.
+      "!!.github/workflows",
       // Personal, git-ignored.
       "!!.claude/settings.local.json",
       // npm writes it.
@@ -40,7 +38,8 @@
   "assist": {
     // Assist is on and runs its recommended actions (organizeImports) by default, and biome ci
     // fails when one has a change to make. Each action added here gets its
-    // source.action.<action>.biome line in .vscode/settings.json, so saving applies it too.
+    // source.action.<action>.biome line in the-claude-factory.code-workspace, so saving applies it
+    // too.
     "actions": {
       "source": {
         // package.json fields in sort-package-json's conventional order.
@@ -341,10 +340,7 @@
         "plugins/*/evals/**/*.md",
         "plugins/*/evals-*/**/*.md",
         ".claude/maintainer/**/*.md",
-        ".claude/plans/**/*.md",
-        ".claude/session-handoff/**/*.md",
-        ".claude/specs/**/*.md",
-        ".claude/scheduled-tasks/**/*.md"
+        ".claude/session-handoff/**/*.md"
       ],
       "formatter": {
         "enabled": false

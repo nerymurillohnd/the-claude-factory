@@ -29,22 +29,44 @@ class ValueRulesTest(unittest.TestCase):
         self.assertEqual(_rules(text), [("FM-02", 3)])
 
     def test_double_and_single_quotes_are_flagged(self) -> None:
-        """A quoted value is FM-03, whatever it holds."""
-        text = "---\nname: demo\ndescription: \"Quoted\"\nargument-hint: '[path]'\n---\n"
+        """A quoted value that reads the same written plain is FM-03."""
+        text = "---\nname: demo\ndescription: \"Quoted\"\nbase: '6b5d0dab'\n---\n"
         self.assertEqual(_rules(text), [("FM-03", 3), ("FM-03", 4)])
 
-    def test_quoted_value_with_colon_reports_both(self) -> None:
-        """A quoted value that holds a colon is FM-02 and FM-03."""
+    def test_quotes_yaml_needs_are_allowed(self) -> None:
+        """Quotes stay where plain YAML would read another value or fail to parse."""
+        text = (
+            "---\nname: demo\nargument-hint: '[path]'\nhint: \"[a] [b]\"\n"
+            "flag: 'true'\nnumber: \"42\"\n---\n"
+        )
+        self.assertEqual(_rules(text), [])
+
+    def test_quotes_yaml_1_1_needs_are_allowed(self) -> None:
+        """PyYAML, which uploads load with, reads yes, on, Y and 1_000 plain as bool and int."""
+        text = "---\nname: demo\na: \"yes\"\nb: 'on'\nc: \"Y\"\nd: '1_000'\n---\n"
+        self.assertEqual(_rules(text), [])
+
+    def test_quoted_value_with_colon_reports_the_colon(self) -> None:
+        """A quoted value whose colon needs the quotes is FM-02 only: rewording drops both."""
         text = '---\nname: demo\ndescription: "Use when: asked"\n---\n'
-        self.assertEqual(sorted(_rules(text)), [("FM-02", 3), ("FM-03", 3)])
+        self.assertEqual(_rules(text), [("FM-02", 3)])
 
     def test_nested_values_are_checked(self) -> None:
-        """Values inside maps, lists and block scalars are checked with their own line."""
+        """Values inside maps and lists are checked with their own line."""
         text = (
             "---\nname: demo\nhooks:\n  Stop:\n    - hooks:\n        - type: agent\n"
-            "          prompt: |\n            Check this: then that.\n---\n"
+            "          model: a:b\n---\n"
         )
         self.assertEqual(_rules(text), [("FM-02", 7)])
+
+    def test_block_scalars_may_hold_colons(self) -> None:
+        """A | or > block is always valid YAML, and prompts and JSON in it need colons."""
+        text = (
+            "---\nname: demo\ndescription: >\n  Context: one line.\nhooks:\n  Stop:\n"
+            "    - hooks:\n        - type: agent\n          prompt: |\n"
+            '            Return {"ok": true}.\n---\n'
+        )
+        self.assertEqual(_rules(text), [])
 
     def test_plugin_skill_identifiers_are_allowed(self) -> None:
         """A <plugin>:<skill> item of the skills list keeps its colon."""

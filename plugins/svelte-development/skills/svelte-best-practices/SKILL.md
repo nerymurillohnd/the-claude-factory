@@ -3,8 +3,8 @@ name: svelte-best-practices
 description: Writes, reviews and explains Svelte 5 and SvelteKit 3 code by current practice (runes, snippets, events, routes, load, forms, env, config) and migrates SvelteKit 2 or Svelte 4 projects. Use for any task that writes or changes Svelte or SvelteKit code, including a pasted component, a route or a param matcher.
 license: MIT
 metadata:
-  upstream: "sveltejs/ai-tools skills/svelte-core-bestpractices"
-  base: "6b5d0dab3c9c083387247ab20dc684573481076b"
+  upstream: sveltejs/ai-tools skills/svelte-core-bestpractices
+  base: 6b5d0dab3c9c083387247ab20dc684573481076b
 ---
 
 # Svelte 5 and SvelteKit 3 best practices

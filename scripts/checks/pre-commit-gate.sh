@@ -4,7 +4,9 @@
 # as Git documents for every pre-commit hook.
 #
 # By staged file type, in this order:
-#   .ts .mjs .md .json   Biome: lint and format fixes (biome check --write), then biome check
+#   Biome's types        Biome: lint and format fixes (biome check --write), then biome check;
+#                        the types are the extensions of the first files.includes glob in
+#                        biome.jsonc, and Biome applies the rest of its includes itself
 #   .py .pyi             Ruff: lint fixes and format (ruff check --fix, ruff format), then
 #                        ruff check and ruff format --check; then basedpyright
 #   .sh                  shfmt -w, then shellcheck
@@ -43,6 +45,23 @@ trap 'rm -rf "${scratch}"' EXIT
 # The staged files, as Git records them: Added, Copied, Modified or Renamed, NUL-separated so any
 # file name survives (git-diff --cached --name-only --diff-filter=ACMR -z).
 git diff --cached --name-only --diff-filter=ACMR -z > "${scratch}/staged"
+
+# The extensions Biome reads, from the first glob of files.includes in biome.jsonc, so the gate and
+# Biome share one list: "**/*.{js,ts,...}". Biome itself still applies the rest of includes.
+# Read with builtins only, like everything before the tool check.
+biome_ext=""
+includes_glob='^[[:space:]]*"\*\*/\*\.\{([a-z,]+)\}",?[[:space:]]*$'
+while IFS= read -r line || [[ -n ${line} ]]; do
+  if [[ ${line} =~ ${includes_glob} ]]; then
+    biome_ext="${BASH_REMATCH[1]}"
+    break
+  fi
+done < biome.jsonc
+if [[ -z ${biome_ext} ]]; then
+  echo 'pre-commit: biome.jsonc has no "**/*.{...}" glob in files.includes to read the types from.' >&2
+  exit 1
+fi
+
 biome_files=()
 ts_files=()
 py_files=()
@@ -50,13 +69,18 @@ sh_files=()
 agent_files=()
 partial=()
 while IFS= read -r -d '' file; do
+  checked=""
+  if [[ ${file} == *.* && ",${biome_ext}," == *",${file##*.},"* ]]; then
+    biome_files+=("${file}")
+    checked=1
+  fi
   case "${file}" in
-    *.ts | *.mjs) biome_files+=("${file}") ts_files+=("${file}") ;;
-    *.md | *.json) biome_files+=("${file}") ;;
-    *.py | *.pyi) py_files+=("${file}") ;;
-    *.sh) sh_files+=("${file}") ;;
-    *) continue ;;
+    *.ts | *.mjs) ts_files+=("${file}") ;;
+    *.py | *.pyi) py_files+=("${file}") checked=1 ;;
+    *.sh) sh_files+=("${file}") checked=1 ;;
+    *) ;;
   esac
+  [[ -n ${checked} ]] || continue
   # A subagent: an .md file under a plugin's agents/ or .claude/agents/, nested folders included,
   # as agent-headings discovers them. A case pattern's * also matches /, so a regex instead.
   if [[ ${file} =~ ^(plugins/[^/]+|\.claude)/agents/.+\.md$ ]]; then agent_files+=("${file}"); fi
@@ -73,13 +97,15 @@ if ((${#partial[@]} > 0)); then
   exit 1
 fi
 
-# A tool is the repository's own copy (node_modules/.bin) or one on PATH (npm run setup installs
-# them all). find_tool sets the variable named by $1 to its path, or to nothing and reports it
-# missing: a missing tool blocks the commit.
+# A tool is the repository's own copy (node_modules/.bin for npm, .venv/bin for the uv tools
+# group) or one on PATH (npm run setup installs them all). find_tool sets the variable named by $1
+# to its path, or to nothing and reports it missing: a missing tool blocks the commit.
 find_tool() {
   local var="$1" tool="$2" found=""
   if [[ -x "node_modules/.bin/${tool}" ]]; then
     found="node_modules/.bin/${tool}"
+  elif [[ -x ".venv/bin/${tool}" ]]; then
+    found=".venv/bin/${tool}"
   elif command -v "${tool}" > /dev/null 2>&1; then
     found="$(command -v "${tool}")"
   else

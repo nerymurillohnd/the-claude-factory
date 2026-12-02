@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-02
+
+### Fixed
+
+- `labels-sync.py` (`github-files-setup`) now stops with an error when a `gh` call takes longer than 2 minutes, instead of waiting forever on a stalled connection.
+- The descriptions of the `pr-fixer`, `pr-tracker` and `health-diagnostics` agents no longer hold a colon, so they parse as strict YAML. Nothing changes in how the agents work.
+- `cc-github-actions` no longer ships an empty `scripts/` folder.
+
 ## [0.10.2] - 2026-11-26
 
 ### Changed
@@ -336,7 +344,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and
 
 - `git-cleanup` inventory: `--from` with a saved file that is not a JSON object reports a JSON error and exits 0, instead of ending with a traceback.
 
-[Unreleased]: https://github.com/nerymurillohnd/the-claude-factory/compare/github-operations--v0.10.2...HEAD
+[Unreleased]: https://github.com/nerymurillohnd/the-claude-factory/compare/github-operations--v0.10.3...HEAD
+[0.10.3]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/github-operations--v0.10.3
 [0.10.2]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/github-operations--v0.10.2
 [0.10.1]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/github-operations--v0.10.1
 [0.10.0]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/github-operations--v0.10.0

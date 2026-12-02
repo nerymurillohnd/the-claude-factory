@@ -74,7 +74,7 @@ These go beyond the docs and stay unless the owner changes them:
    - `find plugins/<plugin> -type l` lists no link out of the plugin.
 4. **List for the owner** what will ship: `git fetch origin main && npm run release:status`. `changed:` lines are the new versions, and `untagged:` lines are current versions on `main` that this merge's release will also tag. The PC-04 findings of `npm run check:consistency` are versions that need a backfill (Backfill below) before Validate's `Checks` can pass.
 5. **Ask the owner to authorize the push**, then drive the pull request with `github-operations:auto-pr-lifecycle`. On the pull request:
-   - Validate's `Checks` job must pass. Its `Debt` job reports the checks DEBT items hold back and never blocks.
+   - Validate's `Checks` and `Floors` jobs must pass.
    - `npm run check:install -- --from <pull request branch> <plugin>` installs what users will get from the branch.
 
 ## Phase C: Merge and release

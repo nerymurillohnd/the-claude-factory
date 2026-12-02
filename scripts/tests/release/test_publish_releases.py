@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from scripts import REPO_ROOT
-from scripts.tests.release.helpers import Marketplace, changelog, git
+from scripts.tests.release.helpers import GIT_ISOLATION, Marketplace, changelog, git
 
 SCRIPT = REPO_ROOT / "scripts" / "release" / "publish-releases.sh"
 
@@ -91,6 +91,7 @@ class PublishReleasesTest(unittest.TestCase):
         _ = listed.write_text("".join(f"{tag}\n" for tag in releases), encoding="utf-8")
         full = {
             **os.environ,
+            **GIT_ISOLATION,
             "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
             "STUB_LOG": str(log),
             "STUB_NOTES": str(notes),

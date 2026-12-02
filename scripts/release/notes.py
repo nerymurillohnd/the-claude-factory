@@ -5,9 +5,9 @@ from pathlib import Path
 import sys
 
 from scripts.release.repo import (
-    MARKETPLACE_NAME,
     changelog_section,
     manifest,
+    marketplace_name,
     plugin_names,
     version,
 )
@@ -43,7 +43,7 @@ def release_body(root: Path, plugin: str, release: str | None = None) -> str:
     if not section:
         msg = f"{plugin}: CHANGELOG.md has no ## [{current}] section with notes"
         raise ReleaseError(msg)
-    update = f"```bash\nclaude plugin update {plugin}@{MARKETPLACE_NAME}\n```\n"
+    update = f"```bash\nclaude plugin update {plugin}@{marketplace_name(root)}\n```\n"
     return f"{section}\n\n---\n\n**Update:**\n\n{update}"
 
 

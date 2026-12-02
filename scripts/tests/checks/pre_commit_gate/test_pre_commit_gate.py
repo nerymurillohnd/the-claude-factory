@@ -70,8 +70,14 @@ class Sandbox:
         return run(["git", "show", f":{rel}"], cwd=self.repo).stdout
 
     def gate(self, env: dict[str, str] | None = None) -> Result:
-        """Run the gate from the clone's root, as Git runs a hook."""
-        return run(["bash", str(GATE)], cwd=self.repo, env=env)
+        """Run the gate from the clone's root, as Git runs a hook, with uv kept off the network.
+
+        The clone shares the installed .venv, so uv run needs no download; UV_OFFLINE makes a
+        missing package fail the test instead of reaching a package registry.
+        """
+        return run(
+            ["bash", str(GATE)], cwd=self.repo, env={**(env or os.environ), "UV_OFFLINE": "1"}
+        )
 
     def reset(self) -> None:
         """Drop every staged and unstaged change and every untracked file."""
@@ -263,11 +269,21 @@ class PreCommitGateTest(unittest.TestCase):
         self.box.stage(PROBE_PY, CLEAN_PY)
         self.assert_passes(self.box.gate())
 
-    def test_other_types_are_skipped(self) -> None:
-        """Staged files of types outside the list (.yml, .tsx) are not checked."""
-        self.box.stage("docs/gate-probe.yml", "a:   [1,2]\n")
+    def test_every_type_biome_covers_is_checked(self) -> None:
+        """biome.jsonc's extensions decide: a .tsx lint error blocks, a .yml is formatted."""
         self.box.stage("plugins/macos-grep-guard/hooks/gate-probe.tsx", "var  x = 1\n")
+        self.assert_blocks(self.box.gate(), "biome check")
+        self.box.reset()
+        self.box.stage("docs/gate-probe.yml", "a:   [1,2]\n")
         self.assert_passes(self.box.gate())
+        self.assertEqual(self.box.staged("docs/gate-probe.yml"), "a: [1, 2]\n")
+
+    def test_other_types_are_skipped(self) -> None:
+        """A staged file of a type Biome doesn't read reaches no tool."""
+        self.box.stage("docs/gate-probe.txt", "a:   [1,2]\n")
+        result = self.box.gate()
+        self.assert_passes(result)
+        self.assertNotIn("== pre-commit:", result.stdout)
 
     def test_deleted_files_are_skipped(self) -> None:
         """A staged deletion has no content to check."""
