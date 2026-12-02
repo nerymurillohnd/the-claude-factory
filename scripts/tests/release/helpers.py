@@ -1,6 +1,7 @@
 """Throwaway marketplace repositories for the release-script tests."""
 
 import json
+import os
 import shutil
 import subprocess
 from typing import TYPE_CHECKING
@@ -9,12 +10,18 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 REPO_URL = "https://github.com/nerymurillohnd/the-claude-factory"
+GIT_ISOLATION = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+"""Keeps the machine's git configuration out of the fixtures: a global push.followTags, for one,
+pushes the annotated tags a test means to keep local."""
 
 
 def git(cwd: Path, *args: str) -> str:
-    """Run git in cwd and return its stdout."""
+    """Run git in cwd, with no global or system configuration, and return its stdout."""
     exe = shutil.which("git") or "git"
-    return subprocess.run([exe, *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+    env = {**os.environ, **GIT_ISOLATION}
+    return subprocess.run(
+        [exe, *args], cwd=cwd, env=env, check=True, capture_output=True, text=True
+    ).stdout
 
 
 def changelog(name: str, sections: dict[str, str] | None = None, unreleased: str = "") -> str:

@@ -70,8 +70,14 @@ class Sandbox:
         return run(["git", "show", f":{rel}"], cwd=self.repo).stdout
 
     def gate(self, env: dict[str, str] | None = None) -> Result:
-        """Run the gate from the clone's root, as Git runs a hook."""
-        return run(["bash", str(GATE)], cwd=self.repo, env=env)
+        """Run the gate from the clone's root, as Git runs a hook, with uv kept off the network.
+
+        The clone shares the installed .venv, so uv run needs no download; UV_OFFLINE makes a
+        missing package fail the test instead of reaching a package registry.
+        """
+        return run(
+            ["bash", str(GATE)], cwd=self.repo, env={**(env or os.environ), "UV_OFFLINE": "1"}
+        )
 
     def reset(self) -> None:
         """Drop every staged and unstaged change and every untracked file."""
