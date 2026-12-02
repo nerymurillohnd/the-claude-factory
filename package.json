@@ -68,8 +68,8 @@
     "validate:pr": "npm run validate:marketplace && npm run validate:claude && npm run validate:portable"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@types/node": "24.19.2",
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "24.19.3",
     "typescript": "6.0.3",
     "typescript-language-server": "6.1.0"
   },
