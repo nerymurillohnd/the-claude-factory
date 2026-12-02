@@ -73,13 +73,15 @@ if ((${#partial[@]} > 0)); then
   exit 1
 fi
 
-# A tool is the repository's own copy (node_modules/.bin) or one on PATH (npm run setup installs
-# them all). find_tool sets the variable named by $1 to its path, or to nothing and reports it
-# missing: a missing tool blocks the commit.
+# A tool is the repository's own copy (node_modules/.bin for npm, .venv/bin for the uv tools
+# group) or one on PATH (npm run setup installs them all). find_tool sets the variable named by $1
+# to its path, or to nothing and reports it missing: a missing tool blocks the commit.
 find_tool() {
   local var="$1" tool="$2" found=""
   if [[ -x "node_modules/.bin/${tool}" ]]; then
     found="node_modules/.bin/${tool}"
+  elif [[ -x ".venv/bin/${tool}" ]]; then
+    found=".venv/bin/${tool}"
   elif command -v "${tool}" > /dev/null 2>&1; then
     found="$(command -v "${tool}")"
   else

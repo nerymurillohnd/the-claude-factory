@@ -33,13 +33,9 @@ runs:
         # devEngines requires npm ^12.2.1; install it outside the checkout, where devEngines applies.
         (cd "${RUNNER_TEMP}" && npm install -g npm@12.2.1 --no-audit --no-fund)
         uv python install
-        # The same setup as a maintainer's: npm ci, each plugin's own lockfile, uv sync and the
-        # uv tools, so CI and local setup can't drift apart.
+        # The same setup as a maintainer's: npm ci, each plugin's own lockfile and uv sync, whose
+        # tools group holds the Python tools, so CI and local setup can't drift apart.
         npm run setup
-        # uv puts the tools in ~/.local/bin; link them where every later step finds them.
-        for tool in ruff basedpyright zizmor check-jsonschema; do
-          sudo ln -sf "${HOME}/.local/bin/${tool}" "/usr/local/bin/${tool}"
-        done
     # The same releases the maintainers run, each checked against its SHA-256.
     - name: ShellCheck, shfmt and actionlint
       if: inputs.toolchain == 'full'

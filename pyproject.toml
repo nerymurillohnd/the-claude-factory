@@ -9,15 +9,23 @@ requires-python = ">=3.15"
 dependencies = []
 
 [dependency-groups]
-# Only the packages that the maintainer scripts in scripts/ import. The maintainer tools
-# (ruff, basedpyright, zizmor, check-jsonschema) are uv tools, pinned in the tools:install
-# npm script.
+# The packages that the maintainer scripts in scripts/ import.
 dev = [
     "ruamel.yaml==0.19.1",
+]
+# The maintainer tools, locked in uv.lock with everything else so local runs and CI share one
+# version and Dependabot bumps them. npm scripts and the pre-commit gate run them from .venv.
+tools = [
+    "basedpyright==1.40.2",
+    "check-jsonschema==0.39.0",
+    "ruff==0.17.6",
+    "zizmor==1.33.1",
 ]
 
 [tool.uv]
 package = false
+# uv sync installs both groups: the scripts' imports and the tools.
+default-groups = ["dev", "tools"]
 required-version = ">=0.13.7,<0.14"
 
 # =================================================================================================

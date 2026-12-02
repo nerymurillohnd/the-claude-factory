@@ -140,8 +140,9 @@
     "markdownlint.appliesTo": "noFiles",
 
     // --- Ruff: on save, the editor does what npm run format and npm run lint:python do ---
-    // No ruff.path: the extension looks in the active Python environment, then on PATH, where the
-    // ruff that tools:install pins lives, and uses its bundled copy only when neither has one.
+    // No ruff.path: the extension looks in the active Python environment first, the .venv where
+    // uv.lock's tools group pins ruff, then on PATH, and uses its bundled copy only when neither has
+    // one.
     "ruff.importStrategy": "fromEnvironment",
     // pyproject.toml decides, as for the CLI; no ruff.lint.* or ruff.lineLength setting here.
     "ruff.configurationPreference": "filesystemFirst",
