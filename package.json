@@ -50,7 +50,6 @@
     "prepare": "bash scripts/checks/install-git-hooks.sh",
     "release:changelog": "uv run python -m scripts.release.changelog",
     "release:notes": "uv run python -m scripts.release.notes",
-    "release:publish": "bash scripts/release/publish-releases.sh",
     "release:status": "uv run python -m scripts.release.status",
     "setup": "npm run setup:node && npm run setup:plugins && npm run setup:python && npm run tools:install",
     "setup:node": "npm ci --no-audit --no-fund",

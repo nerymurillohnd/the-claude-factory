@@ -21,8 +21,6 @@
       "!!**/build",
       // Worktrees are full checkouts with their own root configuration.
       "!!.claude/worktrees",
-      // The superpowers plugin's local working folder (git-ignored).
-      "!!.superpowers",
       // actionlint and zizmor own the workflow files; the rest of .github/ is not checked yet.
       "!!.github",
       // Personal, git-ignored.
@@ -40,7 +38,8 @@
   "assist": {
     // Assist is on and runs its recommended actions (organizeImports) by default, and biome ci
     // fails when one has a change to make. Each action added here gets its
-    // source.action.<action>.biome line in .vscode/settings.json, so saving applies it too.
+    // source.action.<action>.biome line in the-claude-factory.code-workspace, so saving applies it
+    // too.
     "actions": {
       "source": {
         // package.json fields in sort-package-json's conventional order.
@@ -328,10 +327,8 @@
         "**/CLAUDE.md",
         "**/CLAUDE.local.md",
         ".claude/rules/**/*.md",
-        ".claude/memory/**/*.md",
         ".claude/references/**/*.md",
         ".claude/templates/**/*.md",
-        ".claude/architecture/**/*.md",
         ".claude/skills/**/*.md",
         ".claude/agents/**/*.md",
         ".claude/commands/**/*.md",
@@ -339,25 +336,19 @@
         "plugins/*/agents/**/*.md",
         "plugins/*/commands/**/*.md",
         "plugins/*/evals/**/*.md",
-        "plugins/*/evals-*/**/*.md",
-        ".claude/maintainer/**/*.md",
-        ".claude/plans/**/*.md",
-        ".claude/session-handoff/**/*.md",
-        ".claude/specs/**/*.md",
-        ".claude/scheduled-tasks/**/*.md"
+        "plugins/*/evals-*/**/*.md"
       ],
       "formatter": {
         "enabled": false
       }
     },
     {
-      // The body of an agent, a command, a memory or an eval prompt or grader is a prompt, not a
-      // document: a level-1 heading there costs tokens and tells Claude nothing. Every other
-      // Markdown rule still applies to them.
+      // The body of an agent, a command, or an eval prompt or grader is a prompt, not a document:
+      // a level-1 heading there costs tokens and tells Claude nothing. Every other Markdown rule
+      // still applies to them.
       "includes": [
         ".claude/agents/**/*.md",
         ".claude/commands/**/*.md",
-        ".claude/memory/**/*.md",
         ".claude/templates/agent-template.md",
         "plugins/*/agents/**/*.md",
         "plugins/*/commands/**/*.md",
