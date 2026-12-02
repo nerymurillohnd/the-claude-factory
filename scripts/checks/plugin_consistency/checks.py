@@ -1,4 +1,4 @@
-"""Marketplace, manifest and changelog checks (PC-01 to PC-05)."""
+"""Marketplace, manifest and changelog checks (PC-01 to PC-05, PC-12, PC-13)."""
 
 from typing import TYPE_CHECKING
 
@@ -93,6 +93,52 @@ def _unreleased(root: Path, *, main: bool) -> Iterator[Finding]:
             yield Finding("PC-05", path, "[Unreleased] has notes on main")
 
 
+def _mirror(root: Path) -> Iterator[Finding]:
+    """PC-12: an entry's description, the line users see in /plugin, equals its plugin.json's."""
+    for entry in entries(root):
+        name = str(entry.get("name", ""))
+        listed, own = entry.get("description"), (manifest(root, name) or {}).get("description")
+        if listed is not None and own is not None and listed != own:
+            yield Finding("PC-12", MARKETPLACE, f"{name}: description differs from plugin.json")
+
+
+# Skill trees two plugins each ship in full, since an installed plugin carries only its own
+# files; they must stay equal file for file, except SKILL.md, which names its plugin.
+type Twin = tuple[tuple[str, str], tuple[str, str]]
+TWINS: tuple[Twin, ...] = (
+    (
+        ("typescript6-lsp-intelligence", "skills/ts-6-writing-and-navigation"),
+        ("typescript7-lsp-intelligence", "skills/ts-7-writing-and-navigation"),
+    ),
+)
+
+
+def _tree(folder: Path) -> dict[str, bytes]:
+    """Return every file under folder but SKILL.md, by its relative path."""
+    return {
+        p.relative_to(folder).as_posix(): p.read_bytes()
+        for p in folder.rglob("*")
+        if p.is_file() and p.relative_to(folder).as_posix() != "SKILL.md"
+    }
+
+
+def twin_findings(root: Path, twins: tuple[Twin, ...] = TWINS) -> Iterator[Finding]:
+    """PC-13: each pair of twin skill trees is identical except SKILL.md, and both exist.
+
+    check() passes the pairs with a listed plugin, so a renamed or removed twin is reported.
+    """
+    for (plugin_a, skill_a), (plugin_b, skill_b) in twins:
+        a, b = f"plugins/{plugin_a}/{skill_a}", f"plugins/{plugin_b}/{skill_b}"
+        missing = [path for path in (a, b) if not (root / path).is_dir()]
+        if missing:
+            yield Finding("PC-13", missing[0], "twin skill folder is missing")
+            continue
+        tree_a, tree_b = _tree(root / a), _tree(root / b)
+        for rel in sorted(tree_a.keys() | tree_b.keys()):
+            if tree_a.get(rel) != tree_b.get(rel):
+                yield Finding("PC-13", f"{a}/{rel}", f"differs from {b}/{rel}")
+
+
 def check(
     root: Path,
     *,
@@ -100,7 +146,7 @@ def check(
     main: bool = False,
 ) -> list[Finding]:
     """Run every check; offline skips PC-04, which reads the remote's tags."""
-    findings = [*_names(root), *_renames(root), *_force_remove(root)]
+    findings = [*_names(root), *_renames(root), *_force_remove(root), *_mirror(root)]
     if not offline:
         findings += _tags(root, remote_tags(root))
     findings += _unreleased(root, main=main)
@@ -108,4 +154,6 @@ def check(
     findings += catalog_findings(root)
     findings += icon_findings(root)
     findings += url_findings(root)
+    listed = {str(entry.get("name", "")) for entry in entries(root)}
+    findings += twin_findings(root, tuple(t for t in TWINS if {t[0][0], t[1][0]} & listed))
     return findings

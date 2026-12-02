@@ -1,4 +1,4 @@
-"""Plugin README and root catalog checks (PC-06 to PC-08)."""
+"""Plugin README and root catalog checks (PC-06 to PC-08, PC-14)."""
 
 import re
 from typing import TYPE_CHECKING
@@ -18,6 +18,9 @@ _WORD = re.compile(r"[A-Za-z0-9][\w'\u2019-]*")
 _ROW = re.compile(r"\(\./plugins/(?P<name>[^)#/]+)#readme\)")
 _COUNT = re.compile(r"^\|\s*\[(?P<title>[^\]]+)\]\([^)]*\)\s*\|\s*(?P<count>[0-9]+)\s*\|")
 _VERSION_CELL = re.compile(r"`([0-9]+\.[0-9]+\.[0-9]+)`")
+_COUNT_BADGE = re.compile(r"img\.shields\.io/badge/plugins-([0-9]+)-")
+_FLOOR_BADGE = re.compile(r"img\.shields\.io/badge/Claude%20Code-%E2%89%A5%20([0-9.]+)-")
+_FLOOR_ROW = re.compile(r"^\|\s*Claude Code\s*\|\s*([0-9]+\.[0-9]+\.[0-9]+)\b", re.MULTILINE)
 
 
 def prose_words(text: str) -> int:
@@ -27,7 +30,7 @@ def prose_words(text: str) -> int:
 
 
 def readme_findings(root: Path) -> Iterator[Finding]:
-    """PC-06 placeholders and length; PC-07 the badge and commands name the plugin."""
+    """PC-06 placeholders and length; PC-07 the badge and commands name the plugin; PC-14."""
     market = marketplace_name(root)
     for entry in entries(root):
         name = str(entry.get("name", ""))
@@ -43,6 +46,16 @@ def readme_findings(root: Path) -> Iterator[Finding]:
         for verb in ("install", "update", "uninstall"):
             if f"claude plugin {verb} {name}@{market}" not in text:
                 yield Finding("PC-07", rel, f"no `claude plugin {verb} {name}@{market}`")
+        yield from _floor_findings(rel, text)
+
+
+def _floor_findings(rel: str, text: str) -> Iterator[Finding]:
+    """PC-14: the minimum Claude Code badge and the Prerequisites row state the same version."""
+    badge, row = _FLOOR_BADGE.search(text), _FLOOR_ROW.search(text)
+    if badge is None or row is None:
+        yield Finding("PC-14", rel, "no minimum Claude Code badge, or no `| Claude Code |` row")
+    elif badge[1] != row[1]:
+        yield Finding("PC-14", rel, f"Claude Code badge {badge[1]}, Prerequisites row {row[1]}")
 
 
 def slug(title: str) -> str:
@@ -93,9 +106,18 @@ def _row_findings(
 
 
 def catalog_findings(root: Path) -> Iterator[Finding]:
-    """PC-08: one catalog row per listed plugin, no row for another, and right section counts."""
+    """PC-08: one row per listed plugin, no other row, right section counts and badge count."""
     path = root / "README.md"
-    counts, sections = _catalog(path.read_text(encoding="utf-8") if path.is_file() else "")
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    counts, sections = _catalog(text)
+    badge = _COUNT_BADGE.search(text)
+    total = len(entries(root))
+    if badge is None:
+        yield Finding(
+            "PC-08", "README.md", "no plugin-count badge (img.shields.io/badge/plugins-N-)"
+        )
+    elif int(badge[1]) != total:
+        yield Finding("PC-08", "README.md", f"plugin-count badge {badge[1]}, marketplace {total}")
     rows = {(name, title, ver) for title, items in sections.items() for name, ver in items}
     listed = {str(entry.get("name", "")) for entry in entries(root)}
     for entry in entries(root):

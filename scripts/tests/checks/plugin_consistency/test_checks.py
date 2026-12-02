@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from scripts.checks.plugin_consistency import cli
-from scripts.checks.plugin_consistency.checks import Finding, check
+from scripts.checks.plugin_consistency.checks import Finding, check, twin_findings
 from scripts.tests.release.helpers import Marketplace, changelog, git
 
 WORDS = " ".join(["word"] * 40)
@@ -35,8 +35,8 @@ def write_icon(root: Path, name: str, width: int = 1024, height: int = 1024) -> 
     _ = source.write_text("<svg/>\n", encoding="utf-8")
 
 
-def plugin_readme(name: str) -> str:
-    """Return a README that passes PC-06 and PC-07 for name."""
+def plugin_readme(name: str, minimum: str = "2.1.300", table: str = "2.1.300") -> str:
+    """Return a README that passes PC-06, PC-07 and PC-14 for name with the defaults."""
     badge = (
         "https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com"
         f"%2Fnerymurillohnd%2Fthe-claude-factory%2Fmain%2Fplugins%2F{name}%2F.claude-plugin"
@@ -46,8 +46,13 @@ def plugin_readme(name: str) -> str:
         f"claude plugin {verb} {name}@the-claude-factory"
         for verb in ("install", "update", "uninstall")
     )
-    head = f"# {name}\n\n[![Version]({badge})](./CHANGELOG.md)\n\n{WORDS}\n\n"
-    return f"{head}```bash\n{commands}\n```\n"
+    floor = (
+        f"[![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A5%20{minimum}"
+        "-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins/install)"
+    )
+    head = f"# {name}\n\n[![Version]({badge})](./CHANGELOG.md)\n{floor}\n\n{WORDS}\n\n"
+    rows = f"| Tool | Version | Check |\n| :-- | :-- | :-- |\n| Claude Code | {table} | x |\n\n"
+    return f"{head}{rows}```bash\n{commands}\n```\n"
 
 
 def catalog_row(name: str, version: str) -> str:
@@ -58,9 +63,21 @@ def catalog_row(name: str, version: str) -> str:
     )
 
 
-def root_readme(rows: dict[str, list[str]], counts: dict[str, int] | None = None) -> str:
-    """Return a root README whose catalog has one section per category with its rows."""
-    head = ["# Factory", "", "## 📦 Catalog", "", "| Category | Plugins |", "| :-- | :--: |"]
+def root_readme(
+    rows: dict[str, list[str]], counts: dict[str, int] | None = None, plugins: int = 1
+) -> str:
+    """Return a root README with the plugin-count badge and one catalog section per category."""
+    badge = f"[![Plugins](https://img.shields.io/badge/plugins-{plugins}-D97757)](#-catalog)"
+    head = [
+        "# Factory",
+        "",
+        badge,
+        "",
+        "## 📦 Catalog",
+        "",
+        "| Category | Plugins |",
+        "| :-- | :--: |",
+    ]
     sections: list[str] = []
     for title, lines in rows.items():
         count = (counts or {}).get(title, len(lines))
@@ -244,6 +261,61 @@ class ChecksTest(unittest.TestCase):
             rows = {"🛠️ Development": [catalog_row("demo", "0.1.0")]}
             f.m.write("README.md", root_readme(rows, {"🛠️ Development": 2}))
             self.assertEqual(f.ids(offline=True), ["PC-08"])
+
+    def test_pc08_badge_counts_listed_plugins(self) -> None:
+        """The plugin-count badge equals the number of marketplace entries, and must exist."""
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Fixture(Path(tmp))
+            rows = {"🛠️ Development": [catalog_row("demo", "0.1.0")]}
+            f.m.write("README.md", root_readme(rows, plugins=2))
+            self.assertEqual(f.ids(offline=True), ["PC-08"])
+            f.m.write("README.md", root_readme(rows).replace("badge/plugins-1-", "badge/x-"))
+            self.assertEqual(f.ids(offline=True), ["PC-08"])
+
+    def test_pc12_entry_description_mirrors_plugin_json(self) -> None:
+        """A marketplace description that differs from plugin.json's is reported."""
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Fixture(Path(tmp))
+            listing = {**LISTING, "description": "Does it."}
+            entry: dict[str, object] = {"category": "development", "description": "Does it."}
+            f.m.add_plugin("demo", "0.1.0", manifest=listing, entry=entry)
+            f.m.write("plugins/demo/CHANGELOG.md", changelog("demo", {"0.1.0": "- First."}))
+            self.assertEqual(f.ids(offline=True), [])
+            entry["description"] = "Does less."
+            f.m.add_plugin("demo", "0.1.0", manifest=listing, entry=entry)
+            f.m.write("plugins/demo/CHANGELOG.md", changelog("demo", {"0.1.0": "- First."}))
+            self.assertEqual(f.ids(offline=True), ["PC-12"])
+
+    def test_pc13_twin_skill_trees(self) -> None:
+        """Twin skills match file for file except SKILL.md; a missing twin is reported."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pair = (("a", "skills/s-a"), ("b", "skills/s-b"))
+            for plugin, skill in pair:
+                folder = root / "plugins" / plugin / skill
+                (folder / "references").mkdir(parents=True)
+                _ = (folder / "SKILL.md").write_text(f"{plugin}\n", encoding="utf-8")
+                _ = (folder / "references" / "r.md").write_text("same\n", encoding="utf-8")
+            self.assertEqual(list(twin_findings(root, (pair,))), [])
+            _ = (root / "plugins/b/skills/s-b/references/r.md").write_text("x\n", encoding="utf-8")
+            _ = (root / "plugins/a/skills/s-a/extra.md").write_text("y\n", encoding="utf-8")
+            found = list(twin_findings(root, (pair,)))
+            self.assertEqual([x.check_id for x in found], ["PC-13", "PC-13"])
+            self.assertEqual(
+                len(list(twin_findings(root, ((("a", "skills/s-a"), ("c", "s")),)))), 1
+            )
+
+    def test_pc14_minimum_claude_code_badge_matches_table(self) -> None:
+        """The README's minimum Claude Code badge and table cell agree; a trailing note is fine."""
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Fixture(Path(tmp))
+            f.m.write("plugins/demo/README.md", plugin_readme("demo", table="2.1.300 (floor)"))
+            self.assertEqual(f.ids(offline=True), [])
+            f.m.write("plugins/demo/README.md", plugin_readme("demo", table="2.1.299"))
+            self.assertEqual(f.ids(offline=True), ["PC-14"])
+            text = plugin_readme("demo").replace("| Claude Code | 2.1.300 | x |\n", "")
+            f.m.write("plugins/demo/README.md", text)
+            self.assertEqual(f.ids(offline=True), ["PC-14"])
 
     def test_pc09_icon_missing_undeclared_or_wrong_shape(self) -> None:
         """An undeclared, missing, non-PNG, non-square or undersized icon is reported."""
