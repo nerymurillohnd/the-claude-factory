@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-02
+
+### Changed
+
+- The MCP server now runs on `@modelcontextprotocol/server` 2.4.0 (from 2.3.1) and `vscode-jsonrpc` 10.0.0 (from 9.0.3), which Claude Code downloads when it installs or updates the plugin. Their changes don't touch what the plugin uses, and every tool answers as before; Node.js 24 or later is still the only requirement.
+
 ## [0.3.6] - 2026-11-25
 
 ### Changed
@@ -88,7 +94,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and
 - `tailwind-ui-design` skill: designs, builds, refactors and reviews interfaces in Tailwind CSS v4 with a product designer's craft. It reads your tokens, brand and components first, checks that the type, spacing, colour, elevation and radius systems exist as `@theme` tokens, composes hierarchy before colour, depth and finish, covers every state, verifies the rendered result in each appearance mode and width with measured WCAG 2.2 AA contrast (in your project's own build, or in a Play CDN preview page where there is none), and critiques it against generic-UI tells. Syntax questions go to `tailwind-official-docs`.
 - `tailwind-official-docs` skill: gets Tailwind CSS syntax and behaviour right by reading the exact official page for each utility, variant and configuration a task touches, for the Tailwind version your project resolves, and verifies the result with your project's own checks. It carries an index of every page of the Tailwind docs, the 19 framework installation guides included, and the section anchors of the long concept pages. It installs Tailwind from zero by following the guide for your framework (or the Vite, PostCSS or CLI path when there is none) and checks that a first class renders, routes editor setup and Prettier class sorting, checks whether a project can adopt v4, and answers which version added a feature from the release posts and changelog, never using a feature newer than your installed version. It reads Context7 first when you have it, and reports only the documentation a decision depended on.
 
-[Unreleased]: https://github.com/nerymurillohnd/the-claude-factory/compare/tailwind-development--v0.3.6...HEAD
+[Unreleased]: https://github.com/nerymurillohnd/the-claude-factory/compare/tailwind-development--v0.3.7...HEAD
+[0.3.7]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/tailwind-development--v0.3.7
 [0.3.6]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/tailwind-development--v0.3.6
 [0.3.5]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/tailwind-development--v0.3.5
 [0.3.4]: https://github.com/nerymurillohnd/the-claude-factory/releases/tag/tailwind-development--v0.3.4

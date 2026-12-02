@@ -49,10 +49,10 @@ The sources it quotes are listed below with what is quoted.
   @tailwindcss/language-server 0.16.0
       MIT, Copyright (c) Tailwind Labs, Inc.
       https://github.com/tailwindlabs/tailwindcss-intellisense
-  @modelcontextprotocol/server 2.3.1 and @modelcontextprotocol/core 2.3.1
+  @modelcontextprotocol/server 2.4.0 and @modelcontextprotocol/core 2.4.0
       Apache License 2.0
       https://github.com/modelcontextprotocol/typescript-sdk
-  vscode-jsonrpc 9.0.3
+  vscode-jsonrpc 10.0.0
       MIT, Copyright (c) Microsoft Corporation
       https://github.com/microsoft/vscode-languageserver-node
   zod 4.6.7
