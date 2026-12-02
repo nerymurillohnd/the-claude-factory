@@ -18,6 +18,12 @@
   },
   "bashOutputMaxChars": 128000,
   "permissions": {
+    "allow": [
+      "Bash(gh pr merge*)",
+      "Bash(gh workflow run*)",
+      "Bash(gh release create*)",
+      "Bash(claude plugin tag * --push*)"
+    ],
     "deny": [
       "Bash(gh repo delete*)",
       "Bash(pip *)",
@@ -33,10 +39,6 @@
       "Bash(git push*)",
       "Bash(git *--no-verify*)",
       "Bash(gh pr create*)",
-      "Bash(gh pr merge*)",
-      "Bash(gh workflow run*)",
-      "Bash(gh release create*)",
-      "Bash(claude plugin tag * --push*)",
       "mcp__github__push_files",
       "mcp__Github_MCP_Server__push_files",
       "mcp__claude_ai_Github_MCP_Server__push_files"
