@@ -32,7 +32,8 @@ sys.path.insert(0, str(SCRIPTS))
 from engine import results, session_end
 
 ENTRY = SCRIPTS / "session-end.py"
-PYTHON_311 = Path("/usr/bin/python3.11")
+# A Python below the 3.12 floor; CI sets PYTHON_BELOW_FLOOR so the test runs there, never skips.
+PYTHON_311 = Path(os.environ.get("PYTHON_BELOW_FLOOR", "/usr/bin/python3.11"))
 LOG_LIMIT = 64 * 1024
 HOOKS = SCRIPTS.parent / "hooks" / "hooks.json"
 PREFIX = "skills-engineering-checks-"
@@ -197,7 +198,10 @@ class SessionEndTest(unittest.TestCase):
         self.end(json.dumps({"session_id": "sid"}))
         self.assertFalse(self.checks.exists())
 
-    @unittest.skipUnless(PYTHON_311.exists(), "needs /usr/bin/python3.11")
+    @unittest.skipUnless(
+        PYTHON_311.exists() or "PYTHON_BELOW_FLOOR" in os.environ,
+        "needs a Python 3.11: set PYTHON_BELOW_FLOOR",
+    )
     def test_below_the_floor_is_silent(self) -> None:
         """Python 3.11 exits 0 silently and writes no bytecode into the plugin."""
         done = run_python([str(ENTRY)], env=self.env, python=str(PYTHON_311), stdin="{}")

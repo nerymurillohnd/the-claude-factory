@@ -48,6 +48,11 @@ jobs:
       - name: Maintainer script tests
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash scripts/checks/pr-checks.sh test-scripts
+      # The differential frontmatter test's ruamel.yaml and a Python 3.11 for the below-the-floor
+      # tests, so no plugin test skips here.
+      - name: Test oracles (ruamel.yaml, Python 3.11)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bash scripts/checks/oracle-python.sh 3.15
       - name: Plugin hook tests
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash scripts/checks/pr-checks.sh test-plugins
@@ -100,12 +105,9 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # Python 3.12 first on PATH, with the test oracles (ruamel.yaml, Python 3.11).
       - name: Python 3.12 first on PATH
-        run: |
-          set -euo pipefail
-          uv python install 3.12
-          python="$(uv python find 3.12)"
-          dirname "${python}" >> "${GITHUB_PATH}"
+        run: bash scripts/checks/oracle-python.sh 3.12
       - name: Check the floor runtimes
         run: |
           set -euo pipefail

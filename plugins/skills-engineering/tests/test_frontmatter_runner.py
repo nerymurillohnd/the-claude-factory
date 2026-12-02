@@ -26,7 +26,8 @@ from engine.results import remove_run
 PREFIX = "skills-engineering-checks-"
 MARKER = ".skills-engineering-results"
 SESSION_MARKER = ".skills-engineering-session"
-PYTHON_311 = Path("/usr/bin/python3.11")
+# A Python below the 3.12 floor; CI sets PYTHON_BELOW_FLOOR so the test runs there, never skips.
+PYTHON_311 = Path(os.environ.get("PYTHON_BELOW_FLOOR", "/usr/bin/python3.11"))
 
 DEMO_OK = """\
 from common.report import CheckResult, Finding
@@ -434,7 +435,10 @@ class RunnerTest(unittest.TestCase):
         ]
         self.assertEqual(caches, [])
 
-    @unittest.skipUnless(PYTHON_311.exists(), "needs /usr/bin/python3.11")
+    @unittest.skipUnless(
+        PYTHON_311.exists() or "PYTHON_BELOW_FLOOR" in os.environ,
+        "needs a Python 3.11: set PYTHON_BELOW_FLOOR",
+    )
     def test_python_below_the_floor_exits_2(self) -> None:
         """Python 3.11 gets exit 2 and the floor message, never a SyntaxError."""
         code, out, err = self.entry_run("run", str(self.skill), python=str(PYTHON_311))
