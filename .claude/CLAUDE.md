@@ -22,7 +22,7 @@
 
 **Runtimes**
 
-- Run `nvm use` to switch the maintainer tooling to the Node 26 LTS that `.nvmrc` pins before any npm command; `devEngines` also requires npm 12, which Node 26 does not ship (see `.claude/rules/npm-and-uv.md`).
+- Run `nvm use` to switch the maintainer tooling to the Node 26 LTS that `.nvmrc` pins before any npm command; `devEngines` also requires npm 12, which Node 26 does not ship.
 - Run `uv sync --locked` to set up the maintainer tooling's Python 3.15 and its dev dependencies before the first Python command of a session and after `uv.lock` changes.
 
 **Formatting, linting and type checking**
