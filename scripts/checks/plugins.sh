@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Runs one step on every plugin under plugins/, so package.json holds one command per script.
 #
-# Usage: plugins.sh install | portable | hooks-catch | mods | tests
+# Usage: plugins.sh install | portable | mods | tests
 #   install      npm ci in each plugin that has a package-lock.json: tsc follows the repository's
 #                imports into plugin code, which needs its runtime packages
-#   portable     claude plugin validate --profile directory --strict: every --strict check, plus
-#                what the Anthropic directory would refuse
-#   hooks-catch  every gating hook of a mod has its own .catch (validate --json reports it)
+#   portable     one claude plugin validate --profile directory --strict --json per plugin: every
+#                --strict check, what the Anthropic directory would refuse, and every gating hook
+#                of a mod has its own .catch; a failing plugin is validated again, readable, for
+#                the log
 #   mods         claude plugin test on each plugin with tests/*.test.ts or *.test.tsx
 #   tests        each plugin's standard-library tests: python3 -m unittest for tests/test_*.py, and
 #                node --test for tests/*.test.mjs
@@ -30,11 +31,12 @@ for dir in plugins/*/; do
       fi
       ;;
     portable)
-      claude plugin validate --profile directory --strict "${dir}" || ok=0
-      ;;
-    hooks-catch)
-      # validate exits 1 on unrelated warnings under its own rules; the JSON report is still whole.
-      report="$(claude plugin validate --json "${dir}" || true)"
+      # The JSON report is whole whatever the verdict, so the gating hooks are read either way.
+      if ! report="$(claude plugin validate --profile directory --strict --json "${dir}")"; then
+        ok=0
+        # The same validation again, readable, for the log; the verdict is the one above.
+        claude plugin validate --profile directory --strict "${dir}" >&2 || ok=0
+      fi
       found="$(jq -r --arg dir "${dir%/}" '.contents[]?.gatingHooks[]? | select(.hasCatch == false)
         | "\($dir): \(.hook) in \(.module) has no .catch"' <<< "${report}")"
       if [[ -n ${found} ]]; then
@@ -56,7 +58,7 @@ for dir in plugins/*/; do
       fi
       ;;
     *)
-      echo "usage: plugins.sh install | portable | hooks-catch | mods | tests" >&2
+      echo "usage: plugins.sh install | portable | mods | tests" >&2
       exit 2
       ;;
   esac

@@ -12,7 +12,7 @@
   },
   "license": "MIT",
   "scripts": {
-    "check": "npm run lint && npm run typecheck && npm run check:consistency && npm run validate",
+    "check": "bash scripts/checks/pr-checks.sh",
     "check:consistency": "uv run python -m scripts.checks.plugin_consistency.cli",
     "check:install": "bash scripts/release/check-install.sh",
     "check:links": "bash scripts/checks/live-urls.sh",
@@ -32,10 +32,9 @@
     "lint:agents": "uv run python -m scripts.checks.agent_headings.cli",
     "lint:dependabot": "uv run check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml",
     "lint:frontmatter": "uv run python -m scripts.checks.frontmatter_lint.cli",
-    "lint:github": "npm run lint:github-forms && npm run lint:github-config && npm run lint:dependabot && npm run lint:github-files",
+    "lint:github": "npm run lint:github-config && npm run lint:dependabot && npm run lint:github-files",
     "lint:github-config": "uv run check-jsonschema --builtin-schema vendor.github-issue-config .github/ISSUE_TEMPLATE/config.yml",
     "lint:github-files": "uv run python -m scripts.checks.github_files",
-    "lint:github-forms": "uv run check-jsonschema --builtin-schema vendor.github-issue-forms .github/ISSUE_TEMPLATE/bug_report.yml .github/ISSUE_TEMPLATE/docs_issue.yml .github/ISSUE_TEMPLATE/feature_request.yml .github/ISSUE_TEMPLATE/plugin_idea.yml .github/ISSUE_TEMPLATE/question.yml .github/VULNERABILITY_REPORT.yml",
     "lint:js": "biome check --error-on-warnings --max-diagnostics=none .",
     "lint:pr": "npm run lint:agents && npm run lint:frontmatter && npm run lint:python && npm run lint:shell && npm run lint:workflows && npm run lint:github",
     "lint:python": "npm run lint:ruff && npm run lint:ruff-format",
@@ -62,11 +61,11 @@
     "typecheck:ts": "tsc -p tsconfig.json",
     "validate": "npm run validate:pr && npm run validate:mods",
     "validate:claude": "claude plugin validate --strict .claude",
-    "validate:hooks-catch": "bash scripts/checks/plugins.sh hooks-catch",
+    "validate:hooks-catch": "bash scripts/checks/plugins.sh portable",
     "validate:marketplace": "claude plugin validate --strict .",
     "validate:mods": "bash scripts/checks/plugins.sh mods",
     "validate:portable": "bash scripts/checks/plugins.sh portable",
-    "validate:pr": "npm run validate:marketplace && npm run validate:claude && npm run validate:portable && npm run validate:hooks-catch"
+    "validate:pr": "npm run validate:marketplace && npm run validate:claude && npm run validate:portable"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

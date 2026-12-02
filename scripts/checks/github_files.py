@@ -1,6 +1,8 @@
 """Check that the GitHub forms and Dependabot config agree with the catalog and labels.json.
 
-Two rules, checked offline:
+Three rules, checked offline:
+- every issue form and the private vulnerability report form passes check-jsonschema's built-in
+  GitHub issue-forms schema; the forms are found here, so a new one can't be left out;
 - every "plugin" dropdown in an issue form or the private vulnerability report form lists
   exactly the plugins of .claude-plugin/marketplace.json, in the catalog's order;
 - every label a form or .github/dependabot.yml applies is a label the repository defines:
@@ -13,6 +15,8 @@ Python (it needs ruamel.yaml from the dev dependency group).
 
 import argparse
 import json
+import shutil
+import subprocess
 import sys
 from typing import TYPE_CHECKING, Protocol, TypeGuard
 
@@ -33,6 +37,8 @@ VULNERABILITY_FORM = GITHUB / "VULNERABILITY_REPORT.yml"
 # Dropdown options allowed next to the plugin names, such as the question form's
 # "no plugin" choice.
 EXTRA_PLUGIN_OPTIONS = frozenset({"None (marketplace question)"})
+FORMS_SCHEMA = "vendor.github-issue-forms"
+SCHEMA_TIMEOUT_S = 120
 
 EPILOG = """\
 output:
@@ -155,6 +161,29 @@ def form_files() -> list[Path]:
     return forms
 
 
+def check_form_schemas(forms: list[Path]) -> list[str]:
+    """Validate the forms against check-jsonschema's built-in schema; one finding per line."""
+    program = shutil.which("check-jsonschema")
+    if program is None:
+        msg = "check-jsonschema is not installed; run npm run setup"
+        raise CheckError(msg)
+    try:
+        done = subprocess.run(
+            [program, "--builtin-schema", FORMS_SCHEMA, *(str(path) for path in forms)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=SCHEMA_TIMEOUT_S,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        msg = f"check-jsonschema could not run: {error}"
+        raise CheckError(msg) from error
+    if done.returncode == 0:
+        return []
+    output = (done.stdout + done.stderr).splitlines()
+    return [f"{FORMS_SCHEMA}: {line.strip()}" for line in output if line.strip()]
+
+
 def check_plugin_dropdowns(path: Path, form: object, plugins: list[str]) -> list[str]:
     """Compare every dropdown with id 'plugin' against the catalog."""
     findings: list[str] = []
@@ -188,8 +217,9 @@ def run_checks() -> list[str]:
     """Run every check and return the findings."""
     plugins = plugin_names()
     defined = defined_labels(plugins)
-    findings: list[str] = []
-    for path in form_files():
+    forms = form_files()
+    findings = check_form_schemas(forms)
+    for path in forms:
         form = read_yaml(path)
         findings += check_plugin_dropdowns(path, form, plugins)
         findings += check_labels(path, strings(field(form, "labels")), defined)

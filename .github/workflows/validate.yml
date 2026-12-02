@@ -51,7 +51,7 @@ jobs:
       - name: Plugin hook tests
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash scripts/checks/pr-checks.sh test-plugins
-      - name: claude plugin validate --strict (every plugin, the marketplace, .claude), portable and hooks-catch
+      - name: claude plugin validate --strict (every plugin, the marketplace, .claude), directory profile and gating-hook catches
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash scripts/checks/pr-checks.sh validate
       - name: Mod tests
