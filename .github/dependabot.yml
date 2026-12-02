@@ -48,8 +48,9 @@ updates:
       include: "scope"
 
   # The runtime dependencies tailwind-development ships to users, pinned in its own package.json
-  # and package-lock.json. Each update changes what users install, so its pull request also takes
-  # a tailwind-development release (plugin-releases skill) before Validate passes.
+  # and package-lock.json. Each update changes what users install, yet Validate passes without a
+  # version bump: before merging, take it through a tailwind-development release (plugin-releases
+  # skill), with its NOTICE.txt versions.
   - package-ecosystem: npm
     directory: /plugins/tailwind-development
     schedule:
