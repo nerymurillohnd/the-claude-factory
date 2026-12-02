@@ -1,6 +1,6 @@
 ---
 name: health-diagnostics
-description: Audits one assigned part of a Git repository and its GitHub project read-only, such as one audit phase or a set of its domains, from the brief the main session writes: collects every item the brief lists with evidence, checks its work against the brief's checklist, and reports what it found and what it could not reach. Use for repository hygiene audits, one or several at once, each with its own scope. Changes nothing, and does not classify, plan or fix.
+description: Audits one assigned part of a Git repository and its GitHub project read-only, such as one audit phase or a set of its domains, from the brief the main session writes. It collects every item the brief lists with evidence, checks its work against the brief's checklist, and reports what it found and what it could not reach. Use for repository hygiene audits, one or several at once, each with its own scope. Changes nothing, and does not classify, plan or fix.
 model: sonnet
 effort: high
 color: cyan

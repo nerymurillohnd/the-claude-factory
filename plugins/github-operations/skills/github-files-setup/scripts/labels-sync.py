@@ -99,6 +99,9 @@ examples:
 # any real label set, so a pagination bug can't loop for ever.
 PAGE_SIZE = 100
 MAX_PAGES = 100
+# Seconds one gh call may take: one REST page or one label write, with room for a slow network,
+# so a stalled connection ends the run with an error instead of hanging it.
+GH_TIMEOUT_S = 120
 # GitHub's REST limit for a label description.
 MAX_DESCRIPTION = 100
 COLOR = re.compile(r"[0-9A-Fa-f]{6}")
@@ -287,8 +290,15 @@ def gh(arguments: Sequence[str]) -> str:
         raise SyncError(msg)
     try:
         done = subprocess.run(
-            [program, *arguments], capture_output=True, encoding="utf-8", check=False
+            [program, *arguments],
+            capture_output=True,
+            encoding="utf-8",
+            check=False,
+            timeout=GH_TIMEOUT_S,
         )
+    except subprocess.TimeoutExpired as error:
+        msg = f"gh {' '.join(arguments)} did not finish within {GH_TIMEOUT_S} seconds"
+        raise SyncError(msg) from error
     except OSError as error:
         msg = f"gh cannot run: {error}"
         raise SyncError(msg) from error

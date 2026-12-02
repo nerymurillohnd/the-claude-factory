@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- `labels-sync.py` (`github-files-setup`) now stops with an error when a `gh` call takes longer than 2 minutes, instead of waiting forever on a stalled connection.
+- The descriptions of the `pr-fixer`, `pr-tracker` and `health-diagnostics` agents no longer hold a colon, so they parse as strict YAML. Nothing changes in how the agents work.
+- `cc-github-actions` no longer ships an empty `scripts/` folder.
+
 ## [0.10.2] - 2026-11-26
 
 ### Changed

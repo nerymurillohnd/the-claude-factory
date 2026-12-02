@@ -75,7 +75,8 @@ case "${PLUGIN}" in
 esac
 # The Node.js floor the plugin's README states; a lower tsc minimum does not lower it.
 readonly NODE_MIN=24.0.0
-readonly README_URL="https://github.com/nerymurillohnd/the-claude-factory/tree/main/plugins/${PLUGIN}#-prerequisites"
+# The installed copy of the README, so the pointer works offline and outlives the repository URL.
+readonly README_PREREQUISITES="${PLUGIN_ROOT}/README.md, section Prerequisites"
 
 # Canonical, so the paths tsc prints relative to it resolve back to the same files.
 WORK="$(mktemp -d)"
@@ -1166,7 +1167,7 @@ compiler_notice() {
   fi
   NOTICE="${PLUGIN}: no usable TypeScript compiler was found, so edited files are not type-checked.${NL}Searched:${NL}${SEARCHED:-(no node or tsc in any known folder)${NL}}"
   [[ -n ${SKIPPED}${SKIPPED_NODE} ]] && NOTICE="${NOTICE}Skipped:${NL}${SKIPPED}${SKIPPED_NODE}"
-  NOTICE="${NOTICE}Requirements: ${README_URL}"
+  NOTICE="${NOTICE}Requirements: ${README_PREREQUISITES}"
   if [[ -n ${marker} ]]; then
     mkdir -p "${marker_dir}"
     : > "${marker}"

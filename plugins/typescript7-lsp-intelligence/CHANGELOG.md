@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- When no usable TypeScript compiler is found, the hook's notice points to the Prerequisites section of the plugin's installed `README.md` instead of a GitHub page, so the pointer works offline.
+
 ## [0.8.0] - 2026-11-26
 
 ### Changed

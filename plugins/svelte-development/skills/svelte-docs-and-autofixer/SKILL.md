@@ -3,8 +3,8 @@ name: svelte-docs-and-autofixer
 description: Fetches the official Svelte, SvelteKit and Svelte CLI docs and checks Svelte code with the Svelte autofixer, through the plugin's Svelte MCP tools. Use when an exact Svelte API, rune, option or signature matters, to check Svelte code pasted in the chat for problems (a review of project files goes to the svelte-code-auditor agent), or for a Svelte playground link.
 license: MIT
 metadata:
-  upstream: "sveltejs/ai-tools skills/svelte-code-writer"
-  base: "6b5d0dab3c9c083387247ab20dc684573481076b"
+  upstream: sveltejs/ai-tools skills/svelte-code-writer
+  base: 6b5d0dab3c9c083387247ab20dc684573481076b
 ---
 
 # Svelte docs and autofixer
