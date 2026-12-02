@@ -59,7 +59,7 @@
 | :-- | :-- |
 | `.claude-plugin/` | Marketplace catalog |
 | `plugins/` | One self-contained plugin per folder |
-| `.claude/` | Project settings, rules, skills, subagents, references and templates |
+| `.claude/` | Project settings, rules, skills, subagents, memory, handoffs, ADRs, technical debt, specs, plans, audits, references and templates |
 | `.github/` | Workflows, the CI setup action, issue forms, PR templates, labels, Dependabot, CODEOWNERS |
 | `scripts/` | Maintainer scripts, one Python package: `checks/`, `release/`, `generators/` and their `tests/` |
 | `typings/` | Type stubs for the maintainer scripts' untyped dependencies |
@@ -98,9 +98,11 @@ Use these skills to write code in each language, keep its style, and explore and
 
 ### Maintenance
 
-Use this skill for the project's documents.
+Use these skills for the project's upkeep: documents, records and handoffs.
 
 - Use `docs-maintenance` to write a README, CHANGELOG, license or policy document.
+- Use `project-maintainer:write-records` to record a decision or technical debt.
+- Use `project-maintainer:write-handoff` to end a session with a handoff.
 
 ### GitHub and CI
 

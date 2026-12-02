@@ -327,8 +327,10 @@
         "**/CLAUDE.md",
         "**/CLAUDE.local.md",
         ".claude/rules/**/*.md",
+        ".claude/memory/**/*.md",
         ".claude/references/**/*.md",
         ".claude/templates/**/*.md",
+        ".claude/architecture/**/*.md",
         ".claude/skills/**/*.md",
         ".claude/agents/**/*.md",
         ".claude/commands/**/*.md",
@@ -336,19 +338,22 @@
         "plugins/*/agents/**/*.md",
         "plugins/*/commands/**/*.md",
         "plugins/*/evals/**/*.md",
-        "plugins/*/evals-*/**/*.md"
+        "plugins/*/evals-*/**/*.md",
+        ".claude/maintainer/**/*.md",
+        ".claude/session-handoff/**/*.md"
       ],
       "formatter": {
         "enabled": false
       }
     },
     {
-      // The body of an agent, a command, or an eval prompt or grader is a prompt, not a document:
-      // a level-1 heading there costs tokens and tells Claude nothing. Every other Markdown rule
-      // still applies to them.
+      // The body of an agent, a command, a memory or an eval prompt or grader is a prompt, not a
+      // document: a level-1 heading there costs tokens and tells Claude nothing. Every other
+      // Markdown rule still applies to them.
       "includes": [
         ".claude/agents/**/*.md",
         ".claude/commands/**/*.md",
+        ".claude/memory/**/*.md",
         ".claude/templates/agent-template.md",
         "plugins/*/agents/**/*.md",
         "plugins/*/commands/**/*.md",

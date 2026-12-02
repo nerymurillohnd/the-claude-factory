@@ -1,4 +1,5 @@
 # What this repository never tracks. Each group names the tool that writes it.
+# .claude/memory/ is tracked on purpose: the project keeps its auto memory in the repository.
 
 # Operating system
 .DS_Store
