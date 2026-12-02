@@ -43,7 +43,7 @@
     "lint:shell": "npm run lint:shellcheck && npm run lint:shfmt",
     "lint:shellcheck": "shfmt -f . | xargs shellcheck -S style -a",
     "lint:shfmt": "shfmt -d .",
-    "lint:skills": "uv run python -m scripts.checks.skill_lint.cli",
+    "lint:skills": "uv run python -m scripts.checks.skill_checks",
     "lint:workflows": "npm run lint:actionlint && npm run lint:zizmor",
     "lint:zizmor": "uv run zizmor --offline .",
     "prepare": "bash scripts/checks/install-git-hooks.sh",
