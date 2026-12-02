@@ -4,6 +4,18 @@ All notable changes to **The Claude Factory** marketplace are documented here: p
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). The marketplace has no version of its own: entries are grouped by date, newest first, and every plugin carries its own version, changelog and tag. The versions 0.1.0 and 0.2.0 below are the history from before that change; their tags stay.
 
+## 2026-12-02
+
+### Changed
+
+- The catalog's description of **plugin-engineering** now matches the plugin's own: it names the PostToolUse hook that runs `claude plugin validate --strict`, and a mod's tests, after Claude edits a file in the plugin.
+
+### Fixed
+
+- **github-operations** 0.10.3 — `labels-sync.py` stops with an error when a `gh` call stalls for more than 2 minutes, instead of waiting forever; three agent descriptions parse as strict YAML.
+- **typescript7-lsp-intelligence** 0.8.1 — when no usable TypeScript compiler is found, the hook's notice points to the installed `README.md`'s Prerequisites, so it works offline.
+- **svelte-development** 0.3.1 — two skills' metadata drop quotes they don't need; nothing changes in how the plugin works.
+
 ## 2026-11-26
 
 ### Changed
