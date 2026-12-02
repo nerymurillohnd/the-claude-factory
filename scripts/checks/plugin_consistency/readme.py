@@ -4,7 +4,7 @@ import re
 from typing import TYPE_CHECKING
 
 from scripts.checks.plugin_consistency.model import Finding
-from scripts.release.repo import MARKETPLACE_NAME, entries, manifest, version
+from scripts.release.repo import entries, manifest, marketplace_name, version
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -28,6 +28,7 @@ def prose_words(text: str) -> int:
 
 def readme_findings(root: Path) -> Iterator[Finding]:
     """PC-06 placeholders and length; PC-07 the badge and commands name the plugin."""
+    market = marketplace_name(root)
     for entry in entries(root):
         name = str(entry.get("name", ""))
         rel = f"plugins/{name}/README.md"
@@ -40,8 +41,8 @@ def readme_findings(root: Path) -> Iterator[Finding]:
         if f"plugins%2F{name}%2F.claude-plugin%2Fplugin.json" not in text:
             yield Finding("PC-07", rel, "the version badge doesn't read this plugin's plugin.json")
         for verb in ("install", "update", "uninstall"):
-            if f"claude plugin {verb} {name}@{MARKETPLACE_NAME}" not in text:
-                yield Finding("PC-07", rel, f"no `claude plugin {verb} {name}@{MARKETPLACE_NAME}`")
+            if f"claude plugin {verb} {name}@{market}" not in text:
+                yield Finding("PC-07", rel, f"no `claude plugin {verb} {name}@{market}`")
 
 
 def slug(title: str) -> str:

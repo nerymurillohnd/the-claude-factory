@@ -5,12 +5,20 @@ set -euo pipefail
 # users receive: the install, its load errors, its components, a strict validation and, for a
 # mod, its tests. Run it through `npm run check:install -- --from local|<ref> [--no-strict] <plugin>...`.
 #   --from local  adds the marketplace from the working tree (./)
-#   --from <ref>  adds nerymurillohnd/the-claude-factory#<ref> from GitHub
+#   --from <ref>  adds <owner>/<repository>#<ref> from GitHub, read from the origin remote
 #   --no-strict   validates without --strict, for plugins whose warnings are logged debt
 # Plugins install in the order given. Exit 1 on the first failed check, 2 on a usage error.
+# The marketplace name comes from marketplace.json and the repository from the origin remote, as
+# live-urls.sh reads it, so neither is written twice.
 
-readonly MARKETPLACE="the-claude-factory"
-readonly REPOSITORY="nerymurillohnd/the-claude-factory"
+root="$(git rev-parse --show-toplevel)"
+cd "${root}"
+MARKETPLACE="$(jq -r '.name' .claude-plugin/marketplace.json)"
+readonly MARKETPLACE
+origin="$(git remote get-url origin)"
+repository="${origin%.git}"
+REPOSITORY="${repository#*github.com[:/]}"
+readonly REPOSITORY
 
 usage() {
   printf 'usage: check-install.sh --from local|<ref> [--no-strict] <plugin>...\n' >&2

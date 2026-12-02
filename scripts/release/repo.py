@@ -4,13 +4,16 @@ import json
 import re
 import shutil
 import subprocess
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, TypeGuard
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 MARKETPLACE = ".claude-plugin/marketplace.json"
-MARKETPLACE_NAME = "the-claude-factory"
+GIT_TIMEOUT_S = 120
+"""Seconds one git command may take; ls-remote reaches the network, and a stalled connection
+must end the run with an error instead of hanging it."""
 _HEADING = re.compile(r"^## \[(?P<version>[^\]]+)\]")
 _LINK_REF = re.compile(r"^\[[^\]]+\]: ")
 UNRELEASED = re.compile(
@@ -29,16 +32,41 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     if exe is None:
         msg = "git is not installed"
         raise GitError(msg)
-    return subprocess.run([exe, *args], cwd=root, check=False, capture_output=True, text=True)
+    try:
+        return subprocess.run(
+            [exe, *args],
+            cwd=root,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=GIT_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired as error:
+        msg = f"git {' '.join(args)} did not finish within {GIT_TIMEOUT_S} seconds"
+        raise GitError(msg) from error
+
+
+# Decodes JSON as plain objects; is_object() and is_list() narrow what it returns.
+_decode: Callable[[str], object] = json.JSONDecoder().decode
+
+
+def is_object(found: object) -> TypeGuard[dict[str, object]]:
+    """Report whether a decoded JSON value is an object."""
+    return isinstance(found, dict)
+
+
+def is_list(found: object) -> TypeGuard[list[object]]:
+    """Report whether a decoded JSON value is an array."""
+    return isinstance(found, list)
 
 
 def read_json(text: str) -> dict[str, object]:
-    """Parse a JSON object, or raise ValueError when the text holds anything else."""
-    data = cast("object", json.loads(text))
-    if not isinstance(data, dict):
+    """Parse a JSON object, or raise TypeError when the text holds anything else."""
+    data = _decode(text)
+    if not is_object(data):
         msg = "expected a JSON object"
         raise TypeError(msg)
-    return cast("dict[str, object]", data)
+    return data
 
 
 def marketplace(root: Path) -> dict[str, object]:
@@ -46,11 +74,20 @@ def marketplace(root: Path) -> dict[str, object]:
     return read_json((root / MARKETPLACE).read_text(encoding="utf-8"))
 
 
+def marketplace_name(root: Path) -> str:
+    """Return the marketplace's name, the `@<name>` users install its plugins with."""
+    name = marketplace(root).get("name")
+    if not isinstance(name, str) or not name:
+        msg = f"{MARKETPLACE} has no name"
+        raise TypeError(msg)
+    return name
+
+
 def entries(root: Path) -> list[dict[str, object]]:
     """Return the marketplace's plugin entries, in order."""
     raw = marketplace(root).get("plugins", [])
-    items = cast("list[object]", raw) if isinstance(raw, list) else []
-    return [cast("dict[str, object]", e) for e in items if isinstance(e, dict)]
+    items = raw if is_list(raw) else []
+    return [e for e in items if is_object(e)]
 
 
 def plugin_names(root: Path) -> list[str]:

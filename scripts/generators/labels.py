@@ -26,6 +26,8 @@ if TYPE_CHECKING:
 LABELS_FILE = REPO_ROOT / ".github" / "labels.json"
 MARKETPLACE_FILE = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 PLUGIN_LABEL_COLOR = "EDEDED"
+# Seconds one gh call may take, so a stalled connection ends the run instead of hanging it.
+GH_TIMEOUT_S = 120
 
 DESCRIPTION = """\
 Sync the repository's GitHub labels with .github/labels.json and the plugin catalog.
@@ -203,8 +205,16 @@ def run_gh(args: list[str]) -> str:
         raise SyncError(msg)
     try:
         result = subprocess.run(
-            [program, *args], capture_output=True, text=True, encoding="utf-8", check=False
+            [program, *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            timeout=GH_TIMEOUT_S,
         )
+    except subprocess.TimeoutExpired as error:
+        msg = f"gh {args[0]} did not finish within {GH_TIMEOUT_S} seconds"
+        raise SyncError(msg) from error
     except OSError as error:
         msg = f"cannot run gh: {error.strerror}"
         raise SyncError(msg) from error
