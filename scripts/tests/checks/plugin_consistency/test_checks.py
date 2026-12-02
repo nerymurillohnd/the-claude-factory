@@ -290,12 +290,15 @@ class ChecksTest(unittest.TestCase):
         """Twin skills match file for file except SKILL.md; a missing twin is reported."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            _ = git(root, "init", "-q")
+            _ = (root / ".gitignore").write_text(".DS_Store\n", encoding="utf-8")
             pair = (("a", "skills/s-a"), ("b", "skills/s-b"))
             for plugin, skill in pair:
                 folder = root / "plugins" / plugin / skill
                 (folder / "references").mkdir(parents=True)
                 _ = (folder / "SKILL.md").write_text(f"{plugin}\n", encoding="utf-8")
                 _ = (folder / "references" / "r.md").write_text("same\n", encoding="utf-8")
+            _ = (root / "plugins/a/skills/s-a/.DS_Store").write_bytes(b"finder")
             self.assertEqual(list(twin_findings(root, (pair,))), [])
             _ = (root / "plugins/b/skills/s-b/references/r.md").write_text("x\n", encoding="utf-8")
             _ = (root / "plugins/a/skills/s-a/extra.md").write_text("y\n", encoding="utf-8")

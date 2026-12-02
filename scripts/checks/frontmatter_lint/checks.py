@@ -56,12 +56,21 @@ def _error_text(exc: YAMLError) -> str:
 
 
 def _reads_same_plain(value: str) -> bool:
-    """Return whether value, written without quotes, loads as the same text."""
-    try:
-        loaded = YAML(typ="safe", pure=True).load(f"v: {value}\n")
-    except YAMLError:
-        return False
-    return loaded == {"v": str(value)}
+    """Return whether value, written without quotes, loads as the same text in YAML 1.2 and 1.1.
+
+    Claude Code reads frontmatter as YAML 1.2; uploads load it with PyYAML, a YAML 1.1 loader
+    where plain yes, on, Y or 1_000 become a bool or an int, so their quotes stay.
+    """
+    for version in ((1, 2), (1, 1)):
+        yaml = YAML(typ="safe", pure=True)
+        yaml.version = version
+        try:
+            loaded = yaml.load(f"v: {value}\n")
+        except YAMLError:
+            return False
+        if loaded != {"v": str(value)}:
+            return False
+    return True
 
 
 def _value_findings(value: str, line: int, where: str) -> list[Finding]:

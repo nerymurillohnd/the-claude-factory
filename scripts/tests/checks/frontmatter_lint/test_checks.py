@@ -41,6 +41,11 @@ class ValueRulesTest(unittest.TestCase):
         )
         self.assertEqual(_rules(text), [])
 
+    def test_quotes_yaml_1_1_needs_are_allowed(self) -> None:
+        """PyYAML, which uploads load with, reads yes, on, Y and 1_000 plain as bool and int."""
+        text = "---\nname: demo\na: \"yes\"\nb: 'on'\nc: \"Y\"\nd: '1_000'\n---\n"
+        self.assertEqual(_rules(text), [])
+
     def test_quoted_value_with_colon_reports_the_colon(self) -> None:
         """A quoted value whose colon needs the quotes is FM-02 only: rewording drops both."""
         text = '---\nname: demo\ndescription: "Use when: asked"\n---\n'

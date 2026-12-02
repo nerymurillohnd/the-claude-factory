@@ -37,8 +37,13 @@ for dir in plugins/*/; do
         # The same validation again, readable, for the log; the verdict is the one above.
         claude plugin validate --profile directory --strict "${dir}" >&2 || ok=0
       fi
-      found="$(jq -r --arg dir "${dir%/}" '.contents[]?.gatingHooks[]? | select(.hasCatch == false)
-        | "\($dir): \(.hook) in \(.module) has no .catch"' <<< "${report}")"
+      # A report that isn't JSON fails this plugin only, never the loop over the others.
+      if ! found="$(jq -r --arg dir "${dir%/}" '.contents[]?.gatingHooks[]? | select(.hasCatch == false)
+        | "\($dir): \(.hook) in \(.module) has no .catch"' <<< "${report}")"; then
+        echo "${dir%/}: claude plugin validate --json printed no JSON report" >&2
+        found=""
+        ok=0
+      fi
       if [[ -n ${found} ]]; then
         printf '%s\n' "${found}"
         ok=0

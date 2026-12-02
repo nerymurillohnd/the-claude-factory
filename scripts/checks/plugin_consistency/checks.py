@@ -9,6 +9,7 @@ from scripts.release.repo import (
     MARKETPLACE,
     UNRELEASED,
     VERSION_HEADING,
+    GitError,
     entries,
     git,
     is_object,
@@ -113,13 +114,20 @@ TWINS: tuple[Twin, ...] = (
 )
 
 
-def _tree(folder: Path) -> dict[str, bytes]:
-    """Return every file under folder but SKILL.md, by its relative path."""
-    return {
-        p.relative_to(folder).as_posix(): p.read_bytes()
-        for p in folder.rglob("*")
-        if p.is_file() and p.relative_to(folder).as_posix() != "SKILL.md"
-    }
+def _tree(root: Path, folder: str) -> dict[str, bytes]:
+    """Return the files git sees under folder (tracked, or new and not ignored) but SKILL.md.
+
+    A file git ignores, such as Finder's .DS_Store, is no difference: CI checks out none.
+    """
+    listed = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", folder)
+    if listed.returncode != 0:
+        raise GitError(listed.stderr.strip() or f"git ls-files {folder} failed")
+    tree: dict[str, bytes] = {}
+    for path in filter(None, listed.stdout.split("\0")):
+        rel = path.removeprefix(f"{folder}/")
+        if rel != "SKILL.md" and (root / path).is_file():
+            tree[rel] = (root / path).read_bytes()
+    return tree
 
 
 def twin_findings(root: Path, twins: tuple[Twin, ...] = TWINS) -> Iterator[Finding]:
@@ -133,7 +141,7 @@ def twin_findings(root: Path, twins: tuple[Twin, ...] = TWINS) -> Iterator[Findi
         if missing:
             yield Finding("PC-13", missing[0], "twin skill folder is missing")
             continue
-        tree_a, tree_b = _tree(root / a), _tree(root / b)
+        tree_a, tree_b = _tree(root, a), _tree(root, b)
         for rel in sorted(tree_a.keys() | tree_b.keys()):
             if tree_a.get(rel) != tree_b.get(rel):
                 yield Finding("PC-13", f"{a}/{rel}", f"differs from {b}/{rel}")

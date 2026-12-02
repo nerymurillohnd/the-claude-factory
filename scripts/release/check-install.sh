@@ -8,17 +8,22 @@ set -euo pipefail
 #   --from <ref>  adds <owner>/<repository>#<ref> from GitHub, read from the origin remote
 #   --no-strict   validates without --strict, for plugins whose warnings are logged debt
 # Plugins install in the order given. Exit 1 on the first failed check, 2 on a usage error.
-# The marketplace name comes from marketplace.json and the repository from the origin remote, as
-# live-urls.sh reads it, so neither is written twice.
+# The marketplace name comes from marketplace.json and, for --from <ref>, the repository from the
+# origin remote, as live-urls.sh reads it, so neither is written twice.
 
 root="$(git rev-parse --show-toplevel)"
 cd "${root}"
 MARKETPLACE="$(jq -r '.name' .claude-plugin/marketplace.json)"
 readonly MARKETPLACE
-origin="$(git remote get-url origin)"
-repository="${origin%.git}"
-REPOSITORY="${repository#*github.com[:/]}"
-readonly REPOSITORY
+
+# Prints <owner>/<repository> from a GitHub origin remote; --from local never needs it.
+github_repository() {
+  local origin repository
+  origin="$(git remote get-url origin)" || fail "--from <ref> needs an origin remote"
+  [[ ${origin} == *github.com[:/]* ]] || fail "origin is not a GitHub repository: ${origin}"
+  repository="${origin%.git}"
+  printf '%s\n' "${repository#*github.com[:/]}"
+}
 
 usage() {
   printf 'usage: check-install.sh --from local|<ref> [--no-strict] <plugin>...\n' >&2
@@ -41,7 +46,10 @@ shift 2
 case "${from}" in
   local) source_arg="./" ;;
   "" | -*) usage ;;
-  *) source_arg="${REPOSITORY}#${from}" ;;
+  *)
+    repository="$(github_repository)"
+    source_arg="${repository}#${from}"
+    ;;
 esac
 validate=(plugin validate --strict)
 if [[ ${1:-} == --no-strict ]]; then
