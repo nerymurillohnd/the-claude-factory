@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). The
 
 ### Changed
 
+- **tailwind-development** 0.3.7 — the MCP server runs on `@modelcontextprotocol/server` 2.4.0 and `vscode-jsonrpc` 10.0.0, which Claude Code downloads when it installs or updates the plugin; every tool answers as before.
 - The catalog's description of **plugin-engineering** now matches the plugin's own: it names the PostToolUse hook that runs `claude plugin validate --strict`, and a mod's tests, after Claude edits a file in the plugin.
 
 ### Fixed
