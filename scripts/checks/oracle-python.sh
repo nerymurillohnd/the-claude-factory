@@ -9,8 +9,14 @@ set -euo pipefail
 # The tests run the oracle as `python3 -I`, which ignores PYTHONPATH but reads the venv's .pth
 # files, so a .pth points at the package uv already unpacked; nothing is installed with pip.
 # Usage: oracle-python.sh <version>, in a GitHub Actions step (writes GITHUB_PATH and GITHUB_ENV).
+# It refuses to run outside GitHub Actions: on a maintainer's machine it would install Pythons that
+# outlive the run. Locally the below-the-floor tests skip; reproduce Floors as testing.md says.
 
 version="${1:?usage: oracle-python.sh <python version>}"
+if [[ ${GITHUB_ACTIONS:-} != true ]]; then
+  echo "oracle-python.sh: runs only in GitHub Actions (GITHUB_ACTIONS=true); nothing installed" >&2
+  exit 1
+fi
 venv="${RUNNER_TEMP:?RUNNER_TEMP is unset; run this in GitHub Actions}/oracle-python-${version}"
 
 root="$(git rev-parse --show-toplevel)"
@@ -18,7 +24,8 @@ cd "${root}"
 locked="$(uv export --locked --no-hashes --no-emit-project --all-groups)"
 ruamel="$(grep -i '^ruamel-yaml==' <<< "${locked}")"
 
-uv python install 3.11 "${version}"
+# --no-bin: nothing reads python3.X links, and uv would add them to ~/.local/bin by default.
+uv python install --no-bin 3.11 "${version}"
 uv venv --quiet --no-project --python "${version}" "${venv}"
 site="$(uv run --no-project --python "${version}" --with "${ruamel}" python -c \
   'import pathlib, ruamel.yaml; print(pathlib.Path(ruamel.yaml.__file__).parents[2])')"
