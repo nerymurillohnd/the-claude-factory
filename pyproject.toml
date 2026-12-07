@@ -17,7 +17,7 @@ dev = [
 # version and Dependabot bumps them. npm scripts and the pre-commit gate run them from .venv.
 tools = [
     "basedpyright==1.40.2",
-    "check-jsonschema==0.39.0",
+    "check-jsonschema==0.40.0",
     "ruff==0.17.6",
     "zizmor==1.33.1",
 ]
